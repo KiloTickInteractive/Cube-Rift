@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v20.5</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v20.5b</title>
 <style>
 body{margin:0;background:#10131c;color:#e8ecf5;font:14px system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px;padding:10px}
 #left{flex:2 1 460px}#side{order:-1;flex:1 1 300px;max-height:96vh;overflow:auto}
@@ -81,9 +81,13 @@ details.drawer .grid2 button,.drawer-grid button{margin:0;padding:4px 6px;font-s
 html,body{height:100dvh;box-sizing:border-box;padding:6px;overflow:hidden}
 #left{min-width:0;display:flex;flex-direction:column;height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto;overflow-x:hidden;padding-right:4px;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--border-strong) var(--panel)}#left::-webkit-scrollbar{width:6px}#left::-webkit-scrollbar-track{background:var(--panel)}#left::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
 #hud{height:auto!important;min-height:52px!important;max-height:56px!important;flex-wrap:wrap!important;align-content:center!important;gap:4px 6px!important}
-#c{max-height:calc(100dvh - 214px)!important}
-#actbar{flex-wrap:wrap!important;gap:4px!important}
-#actbar button{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;padding:4px 6px!important;font-size:11.5px!important;flex:1 1 124px!important;min-width:0!important}
+#c{max-height:calc(100dvh - 246px)!important}
+#actbar,#surgebar{max-width:min(760px,100%)!important;margin:4px auto 0!important;display:flex!important;flex-wrap:nowrap!important;gap:4px!important;align-items:center!important}
+#actbar{height:30px!important;min-height:30px!important;max-height:30px!important;overflow:hidden!important}
+#surgebar{height:28px!important;min-height:28px!important;max-height:28px!important;overflow:hidden!important}
+#actbar button,#surgebar button{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;padding:3px 6px!important;font-size:11.5px!important;flex:1 1 0!important;min-width:0!important;margin:0!important}
+#actbar button:first-child{flex:0 0 auto!important;padding:3px 9px!important}
+#surgebar button.on{background:#7a5b12;border-color:#ffd166}
 #side{flex:0 0 356px!important;width:356px!important;height:calc(100dvh - 12px)!important;max-height:calc(100dvh - 12px)!important;padding-right:4px;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--border-strong) var(--panel);overflow-y:auto!important}
 @media(min-height:700px){#side{overflow-y:hidden!important}}
 #side::-webkit-scrollbar{width:6px}#side::-webkit-scrollbar-track{background:var(--panel)}#side::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
@@ -114,12 +118,19 @@ html,body{height:100dvh;box-sizing:border-box;padding:6px;overflow:hidden}
  #actbar button{flex:1 1 30%!important;min-height:36px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2!important;font-size:11.5px!important;padding:5px 6px!important}
  .drawer-grid button,.grid2 button{min-height:40px!important;font-size:11.5px!important}
 }
+
+@media(max-width:900px){
+ #actbar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,34px)!important;height:73px!important;min-height:73px!important;max-height:73px!important;gap:4px!important}
+ #actbar button{height:34px!important;min-height:34px!important;max-height:34px!important;font-size:11px!important;padding:2px 4px!important}
+ #surgebar{height:32px!important;min-height:32px!important;max-height:32px!important}
+ #surgebar button{height:32px!important;min-height:32px!important;font-size:11px!important}
+}
 </style></head><body>
-<div id="left"><div id="hud"></div><div id="banner" hidden></div><div class="row2" id="views"></div><div id="flock"></div><div id="welcomeBanner" hidden></div><div id="backupBanner" hidden></div><canvas id="c" width="800" height="500"></canvas><div id="actbar" class="row2"></div><div id="corrbar" class="row2"></div><p id="msg">Click cubes to fire (hold the mouse or Space to auto-fire). Skills: 1–4 · Loadouts: Shift+1–4.</p><div id="panels"></div></div>
+<div id="left"><div id="hud"></div><div id="banner" hidden></div><div class="row2" id="views"></div><div id="flock"></div><div id="welcomeBanner" hidden></div><div id="backupBanner" hidden></div><canvas id="c" width="800" height="500"></canvas><div id="actbar" class="row2"></div><div id="surgebar" class="row2"></div><div id="corrbar" class="row2"></div><p id="msg">Click cubes to fire (hold the mouse or Space to auto-fire). Skills: 1–4 · Loadouts: Shift+1–4.</p><div id="panels"></div></div>
 <div id="side"></div><div id="guideModal" hidden></div>
 <div id="saver" hidden style="position:fixed;inset:0;z-index:20;background:#03050a;color:#94a3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;user-select:none;cursor:pointer">
 <div id="saverBox" style="border:1px solid #1e293b;background:#090d16;border-radius:12px;padding:18px 24px;min-width:290px;max-width:90vw;text-align:center;box-shadow:0 0 40px rgba(56,189,248,0.08)">
-<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v20.5 · POWER-SAVE SCREENSAVER</div>
+<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v20.5b · POWER-SAVE SCREENSAVER</div>
 <div id="saverLive" style="font-size:13px;line-height:1.7;color:#e2e8f0;font-variant-numeric:tabular-nums"></div>
 <div style="margin-top:10px;font-size:11px;color:#64748b">100% Live Web Worker Simulation Active · Click or press any key to wake</div>
 </div></div>
@@ -1823,8 +1834,8 @@ const fireAllSkills=()=>{let any=false;for(let n=0;n<4;n++)if(S.skCd[n]<=0.05){S
 const fireAllBtn=el('button',$('actbar'),'','[Q] Fire All');fireAllBtn.onclick=()=>{fireAllSkills();fireAllBtn.blur()};fireAllBtn.title='Activate all ready Rift Skills at once [Q]';
 const skBtns=RSK.map((r,n)=>{const b=el('button',$('actbar'));b.onclick=()=>{useSkill(n);b.blur()};b.title=r[3];return b});
 const SKMODES={off:'OFF',all:'All Waves',boss:'Boss Only'},cycleSkill=()=>{S.autoSkill={off:'all',all:'boss',boss:'off'}[S.autoSkill]};
-const actBtn=f=>{const b=el('button',$('actbar'));b.onclick=()=>{f();save();ui();b.blur()};return b};
-const askBtn=actBtn(cycleSkill),askMask=RSK.map((r,n)=>actBtn(()=>S.autoSkillMask[n]=!S.autoSkillMask[n])),chronoBtn=actBtn(()=>S.surgeOn=!S.surgeOn&&S.surgeBank>0);
+const surgeBtn=f=>{const b=el('button',$('surgebar'));b.onclick=()=>{f();save();ui();b.blur()};return b};
+const askBtn=surgeBtn(cycleSkill),askMask=RSK.map((r,n)=>surgeBtn(()=>S.autoSkillMask[n]=!S.autoSkillMask[n])),chronoBtn=surgeBtn(()=>S.surgeOn=!S.surgeOn&&S.surgeBank>0);
 const corrLabel=el('span',$('corrbar'));
 const corrBtns=[['-1',()=>S.corr-1],['+1',()=>S.corr+1],['Max Cleared',()=>S.corrMax],['Off',()=>0]].map(([n,f])=>{const b=el('button',$('corrbar'),'',n);b.onclick=()=>{setCorr(f());b.blur()};return b});
 const mx=v=>v<100?v.toFixed(2):fmt(v);
@@ -1832,12 +1843,13 @@ const fTacAllBtn=el('button',$('actbar'),'','[Q] All Tactics');fTacAllBtn.onclic
 const fTacBtns=FTAC.map((r,n)=>{const b=el('button',$('actbar'));b.onclick=()=>{useFTactic(n);b.blur()};b.title=r[3];return b});
 function actUi(){
  const rift=S.view==='rift',fr=S.view==='pets'&&S.maxWave>=200&&S.petFrontier.length>0;
- $('actbar').hidden=!(rift||fr);$('corrbar').hidden=!rift||!corrOpen()||!!S.activeChal;
+ const showSurge=rift&&((!!A.k.autoskill)||(S.surgeBank>0&&!S.activeChal));
+ $('actbar').hidden=!(rift||fr);$('surgebar').hidden=!showSurge;$('corrbar').hidden=!rift||!corrOpen()||!!S.activeChal;
  fireAllBtn.hidden=!rift;skBtns.forEach(b=>b.hidden=!rift);
  fTacAllBtn.hidden=!fr;fTacBtns.forEach(b=>b.hidden=!fr);
  if(fr){
   fTacAllBtn.disabled=(S.fTacCd||[0,0,0]).every(cd=>cd>0);fTacAllBtn.classList.toggle('on',fTacT.some(t=>t>0));
-  fTacBtns.forEach((b,n)=>{const on=fTacOn(n),cd=(S.fTacCd||[0,0,0])[n],t=`[${n+1}] ${FTAC[n][0]}${on?` · ${Math.ceil(fTacT[n])}s`:cd>0?` · ⏳${Math.ceil(cd)}s`:''}`;if(b.textContent!==t)b.textContent=t;b.disabled=cd>0;b.classList.toggle('on',on)});
+  fTacBtns.forEach((b,n)=>{const on=fTacOn(n),cd=(S.fTacCd||[0,0,0])[n],t=`[${n+1}] ${FTAC[n][0]}${on?` ${Math.ceil(fTacT[n])}s`:cd>0?` ⏳${Math.ceil(cd)}s`:''}`;if(b.textContent!==t)b.textContent=t;b.disabled=cd>0;b.classList.toggle('on',on)});
   askBtn.hidden=true;askMask.forEach(b=>b.hidden=true);chronoBtn.hidden=true;return;
  }
  fireAllBtn.disabled=S.skCd.every(cd=>cd>0.05);fireAllBtn.classList.toggle('on',skT.some(t=>t>0));
@@ -2297,7 +2309,7 @@ live.push(()=>{const t=S.stats,h=(t.play||0)/3600;rec.textContent=[['Play time',
 const sum=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h.toString(36)};
 const exportStr=()=>{const b=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const meta=`W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,16).replace('T','_')}`;return `CR1:${sum(b)}:${b}:${meta}`};
 function importStr(x){try{const [tag,h,b]=x.trim().split(':');if(tag!=='CR1'||sum(b)!==h)throw 0;const d=decodeURIComponent(escape(atob(b))),o=JSON.parse(d);if(!Array.isArray(o.lv))throw 0;localStorage.setItem(KEY,JSON.stringify(mergeSave(fresh(),o)));noSave=true;location.reload()}catch(e){say('Import failed: invalid or damaged save string.')}}
-function downloadSave(){const a=el('a');a.href=URL.createObjectURL(new Blob([exportStr()],{type:'text/plain'}));a.download=`cube-rift-v20.5-W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}
+function downloadSave(){const a=el('a');a.href=URL.createObjectURL(new Blob([exportStr()],{type:'text/plain'}));a.download=`cube-rift-v20.5b-W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}
 const CODEX=(()=>{
  const list=[];
  for(let i=1;i<=40;i++)list.push([`Wave ${i*125}`,()=>S.maxWave>=i*125]);
@@ -2568,7 +2580,7 @@ let lastHud='';
 function ui(){
  const v=S.view,open=S.maxWave>=req(v);if(open)S.seen[v]=1;
  const tDisp=S.temporal<1e4?S.temporal.toFixed(1):fmt(S.temporal);
- const hud=`<span class="hpill accent">v20.5</span>${(S.dim||0)>0||canDimShift()?`<span class="hpill" style="color:${canDimShift()?'#fde047':'#e879f9'};border-color:${canDimShift()?'#fde047':'#e879f9'}">Dim D${S.dim||0}${canDimShift()?' ★':''}</span>`:''}${(S.dimShards||0)>0||(S.dim||0)>0?`<span class="hpill" style="color:#e879f9">DS ${fmt(S.dimShards||0)}</span>`:''}${S.maxWave>=2000||(S.realm||0)>0||S.astralTotal>0||canMinify()?`<span class="hpill" style="color:${canMinify()?'#fde047':'#38bdf8'};border-color:${canMinify()?'#fde047':'#38bdf8'}">Realm R${S.realm||0}${canMinify()?' ★':''}</span>`:''}${(S.singularity||0)>0||(S.realm||0)>0?`<span class="hpill" style="color:#f472b6">Singularity ${fmt(S.singularity||0)}</span>`:''}${(S.titanRelics||0)>0||(S.titansKilled||0)>0?`<span class="hpill gold">Relics ${fmt(S.titanRelics||0)}</span>`:''}${S.surgeBank>0?`<span class="hpill accent">⚡ ${mmss(S.surgeBank)}${S.surgeOn?' 2×':''}</span>`:''}${ct()?`<span class="hpill legacy">Void ${ct()}</span>`:''}<span class="hpill">Wave ${S.wave}${S.farm?' (farm)':''}</span><span class="hpill gold">Gold ${fmt(S.gold)}</span>${S.maxWave>=5?`<span class="hpill growth">Growth ${fmt(S.growth)}</span>`:''}<span class="hpill legacy">Legacy ${S.legacy} (+${S.legacyPending})</span>${S.maxWave>=200?`<span class="hpill pet">Shards ${fmt(Math.floor(S.shards))}</span>`:''}<span class="hpill pet">Pet ${S.petCubes}</span>${S.maxWave>=300?`<span class="hpill">CP ${cp()}/${chalDone()}</span>`:''}${S.maxWave>=2000?`<span class="hpill">Astral ${S.astralCubes}</span>`:''}<span class="hpill accent">Temporal ${tDisp} (${tRate().toFixed(1)}/m)</span>`;
+ const hud=`<span class="hpill accent">v20.5b</span>${(S.dim||0)>0||canDimShift()?`<span class="hpill" style="color:${canDimShift()?'#fde047':'#e879f9'};border-color:${canDimShift()?'#fde047':'#e879f9'}">Dim D${S.dim||0}${canDimShift()?' ★':''}</span>`:''}${(S.dimShards||0)>0||(S.dim||0)>0?`<span class="hpill" style="color:#e879f9">DS ${fmt(S.dimShards||0)}</span>`:''}${S.maxWave>=2000||(S.realm||0)>0||S.astralTotal>0||canMinify()?`<span class="hpill" style="color:${canMinify()?'#fde047':'#38bdf8'};border-color:${canMinify()?'#fde047':'#38bdf8'}">Realm R${S.realm||0}${canMinify()?' ★':''}</span>`:''}${(S.singularity||0)>0||(S.realm||0)>0?`<span class="hpill" style="color:#f472b6">Singularity ${fmt(S.singularity||0)}</span>`:''}${(S.titanRelics||0)>0||(S.titansKilled||0)>0?`<span class="hpill gold">Relics ${fmt(S.titanRelics||0)}</span>`:''}${S.surgeBank>0?`<span class="hpill accent">⚡ ${mmss(S.surgeBank)}${S.surgeOn?' 2×':''}</span>`:''}${ct()?`<span class="hpill legacy">Void ${ct()}</span>`:''}<span class="hpill">Wave ${S.wave}${S.farm?' (farm)':''}</span><span class="hpill gold">Gold ${fmt(S.gold)}</span>${S.maxWave>=5?`<span class="hpill growth">Growth ${fmt(S.growth)}</span>`:''}<span class="hpill legacy">Legacy ${S.legacy} (+${S.legacyPending})</span>${S.maxWave>=200?`<span class="hpill pet">Shards ${fmt(Math.floor(S.shards))}</span>`:''}<span class="hpill pet">Pet ${S.petCubes}</span>${S.maxWave>=300?`<span class="hpill">CP ${cp()}/${chalDone()}</span>`:''}${S.maxWave>=2000?`<span class="hpill">Astral ${S.astralCubes}</span>`:''}<span class="hpill accent">Temporal ${tDisp} (${tRate().toFixed(1)}/m)</span>`;
  if(hud!==lastHud)$('hud').innerHTML=lastHud=hud;
  tabBtns.forEach(o=>{o.b.hidden=(o.k==='pets'||o.k==='chal')&&S.maxWave<o.w;o.b.classList.toggle('on',v===o.k);o.b.classList.toggle('lock',S.maxWave<o.w);o.b.classList.toggle('new',S.maxWave>=o.w&&!S.seen[o.k]);panel[o.k].hidden=v!==o.k});
  const lane=v==='pets'&&open&&S.maxWave<200;
