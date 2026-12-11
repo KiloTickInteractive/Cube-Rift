@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v21.4</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v21.6</title>
 <style>
 body{margin:0;background:#10131c;color:#e8ecf5;font:14px system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px;padding:10px}
 #left{flex:2 1 460px}#side{order:-1;flex:1 1 300px;max-height:96vh;overflow:auto}
@@ -83,7 +83,7 @@ html,body{height:100dvh;box-sizing:border-box;padding:6px;overflow:hidden}
 #hud{height:auto!important;min-height:50px!important;max-height:none!important;overflow:visible!important;flex-wrap:wrap!important;align-content:center!important;gap:3px 5px!important}
 #hud .hpill{padding:1px 6px;font-size:11px}
 #hud .hpill.goal{border-color:#fde047;color:#fde047;background:#1e1b0d;cursor:pointer}
-#c{flex:1 1 auto;min-height:220px;max-width:min(760px,100%)!important;max-height:calc(100dvh - 256px)!important;width:auto!important;height:auto!important;aspect-ratio:800/500}
+#c{flex:0 0 auto!important;min-height:220px;width:min(760px,100%,calc((100dvh - 256px) * 1.6))!important;max-width:min(760px,100%)!important;max-height:calc(100dvh - 256px)!important;height:auto!important;aspect-ratio:800/500!important}
 #actbar,#surgebar,#corrbar{max-width:min(760px,100%)!important;margin:4px auto 0!important;display:flex;flex-wrap:nowrap!important;gap:4px!important;align-items:center!important}
 #actbar{height:30px!important;min-height:30px!important;max-height:30px!important;overflow:hidden!important}
 #surgebar{height:28px!important;min-height:28px!important;max-height:28px!important;overflow:hidden!important}
@@ -159,7 +159,7 @@ html,body{height:100dvh;box-sizing:border-box;padding:6px;overflow:hidden}
 <div id="splash">
   <canvas id="splashCv" width="140" height="140"></canvas>
   <h1>CUBE RIFT</h1>
-  <div class="sp-ver">VERSION v21.4</div>
+  <div class="sp-ver">VERSION v21.6</div>
   <div id="splashBarWrap"><div id="splashBar"></div></div>
   <div id="splashStatus">18% · Loading Save & Theme...</div>
   <button id="splashEnter" disabled>Enter Cube Rift</button>
@@ -214,7 +214,7 @@ html,body{height:100dvh;box-sizing:border-box;padding:6px;overflow:hidden}
 <div id="side"></div><div id="guideModal" hidden></div>
 <div id="saver" hidden style="position:fixed;inset:0;z-index:20;background:#03050a;color:#94a3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;user-select:none;cursor:pointer">
 <div id="saverBox" style="border:1px solid #1e293b;background:#090d16;border-radius:12px;padding:18px 24px;min-width:290px;max-width:90vw;text-align:center;box-shadow:0 0 40px rgba(56,189,248,0.08)">
-<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v21.4 · POWER-SAVE SCREENSAVER</div>
+<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v21.6 · POWER-SAVE SCREENSAVER</div>
 <div id="saverLive" style="font-size:13px;line-height:1.7;color:#e2e8f0;font-variant-numeric:tabular-nums"></div>
 <div style="margin-top:10px;font-size:11px;color:#64748b">100% Live Web Worker Simulation Active · Click or press any key to wake</div>
 </div></div>
@@ -483,7 +483,7 @@ function applyTheme(){
 function applyDisplay(){
  const mob=S.uiScale==='mobile'||(S.uiScale==='100'&&innerWidth<=900);
  document.body.style.zoom=mob?'1':(Number(S.uiScale||100)/100);
- const mult=S.resScale==='720p'?1.2:S.resScale==='1080p'?1.6:S.resScale==='retina'?Math.min(2,devicePixelRatio||2):1;
+ const mult=S.resScale==='720p'?1.2:S.resScale==='1080p'?1.6:S.resScale==='retina'?2:Math.min(2,devicePixelRatio||1);
  const w=Math.round(800*mult),h=Math.round(500*mult);
  try{if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}catch(e){}
 }
@@ -1236,8 +1236,7 @@ let NODES=[];function buildNodes(){return (()=>{
   const id=N.length,r=id<3000?10:12,a=id%8,ang=a*Math.PI/4+((id%43)/43-.5)*.62,R=320+(r-1)*340+(id%5)*58;
   const st=ARMSTAT[ARMS[a%6]],x=st[id%st.length];
   const o={id,r,arm:a%6,sector:a,type:'minor',stats:[[x,STAT[x][0]]],cost:Math.ceil(r**2.2),pa:ang,x:Math.cos(ang)*R,y:Math.sin(ang)*R,adj:[]};
-  const nearN=N.filter(n=>n.r===r&&n.id<3000).sort((m,n)=>Math.hypot(m.x-o.x,m.y-o.y)-Math.hypot(n.x-o.x,n.y-o.y))[0];
-  N.push(o);if(nearN){o.adj.push(nearN.id);nearN.adj.push(o.id)}
+  N.push(o);
  }
  // Planar cluster topology: sort spiral arcs, build MST per cluster, and prune any crossing segments
  const ccw=(A,B,C)=>(C.y-A.y)*(B.x-A.x)>(B.y-A.y)*(C.x-A.x);
@@ -1335,14 +1334,45 @@ let NODES=[];function buildNodes(){return (()=>{
   const g2=N.filter(n=>n.arm===a2&&n.r===b.r&&n.cluster>=0).sort((x,y)=>Math.hypot(x.x-b.x,x.y-b.y)-Math.hypot(y.x-b.x,y.y-b.y))[0];
   if(g1)link(b,g1);if(g2)link(b,g2);
  });
- N.filter(n=>n.id>=3000).forEach(o=>{
-  const nearN=N.filter(n=>n.r===o.r&&n.id<3000).sort((m,n)=>Math.hypot(m.x-o.x,m.y-o.y)-Math.hypot(n.x-o.x,n.y-o.y))[0];
-  if(nearN)link(o,nearN);
- });
+ // Chain Void Nebula stars (3000..3499) along local MSTs per (sector, ring) + 1 bridge per group
+ {
+  const nebGroups=new Map();
+  N.filter(n=>n.id>=3000&&n.id<3500).forEach(o=>{
+   const k=(o.sector!==undefined?o.sector:o.arm)+'_'+o.r;
+   if(!nebGroups.has(k))nebGroups.set(k,[]);
+   nebGroups.get(k).push(o);
+  });
+  const usedCoreAnchors=new Set();
+  nebGroups.forEach(grp=>{
+   if(!grp.length)return;
+   const inTree=new Set([grp[0].id]);
+   while(inTree.size<grp.length){
+    let bA=null,bB=null,bD=Infinity;
+    for(const a of grp){
+     if(!inTree.has(a.id))continue;
+     for(const b of grp){
+      if(inTree.has(b.id))continue;
+      const d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<bD){bD=d;bA=a;bB=b}
+     }
+    }
+    if(bA&&bB){link(bA,bB);inTree.add(bB.id)}else break;
+   }
+   let bestOut=null,bestIn=null,bestD=Infinity;
+   for(const a of grp){
+    for(const b of N){
+     if(b.id>=3000||usedCoreAnchors.has(b.id)||b.adj.length>=3)continue;
+     const d=Math.hypot(a.x-b.x,a.y-b.y);
+     if(d<bestD){bestD=d;bestOut=a;bestIn=b}
+    }
+   }
+   if(bestOut&&bestIn){link(bestOut,bestIn);usedCoreAnchors.add(bestIn.id)}
+  });
+ }
  // Layer 4: Append 2,000-Node Circular DNA Double-Helix Loop (3500..4699) + 12 Helix Tentacles (4700..5499)
  {
   const DNA_R=5550,DNA_AMP=165,TWISTS=18,PAIR_N=600;
-  const strandA=[],strandB=[];
+  const strandA=[],strandB=[],usedNebAnchors=new Set();
   for(let p=0;p<PAIR_N;p++){
    const ang=(p/PAIR_N)*Math.PI*2,wave=Math.sin(ang*TWISTS)*DNA_AMP;
    [0,1].forEach(s=>{
@@ -1356,8 +1386,8 @@ let NODES=[];function buildNodes(){return (()=>{
    if(p>0){link(strandA[p-1],strandA[p]);link(strandB[p-1],strandB[p])}
    if(p%6===0)link(strandA[p],strandB[p]);
    if(p%50===0){
-    const anchor=N.filter(n=>n.id>=3000&&n.id<3500).sort((m,q)=>Math.hypot(m.x-strandA[p].x,m.y-strandA[p].y)-Math.hypot(q.x-strandA[p].x,q.y-strandA[p].y))[0];
-    if(anchor)link(anchor,strandA[p]);
+    const anchor=N.filter(n=>n.id>=3000&&n.id<3500&&!usedNebAnchors.has(n.id)&&n.adj.length<3).sort((m,q)=>Math.hypot(m.x-strandA[p].x,m.y-strandA[p].y)-Math.hypot(q.x-strandA[p].x,q.y-strandA[p].y))[0];
+    if(anchor){link(anchor,strandA[p]);usedNebAnchors.add(anchor.id)}
    }
   }
   link(strandA[PAIR_N-1],strandA[0]);link(strandB[PAIR_N-1],strandB[0]);
@@ -1395,12 +1425,12 @@ let NODES=[];function buildNodes(){return (()=>{
     }});
   }
   D.forEach(n=>{n.pa=Math.atan2(n.y,n.x)});}
- // Global anti-crossing pass across ALL edges (0 crossings guaranteed)
+ // Keep DNA Double-Helix base pairs rung-linked locally & prune only crossing non-protected edges
  const allEdges=[];
  N.forEach(a=>a.adj.forEach(bid=>{if(a.id<bid)allEdges.push([a,N[bid],Math.hypot(a.x-N[bid].x,a.y-N[bid].y)])}));
  allEdges.sort((x,y)=>y[2]-x[2]);
  const activeEdges=[];
- const isProt=e=>e[0].type==='bridge'||e[1].type==='bridge'||!!e[0].dna!==!!e[1].dna;
+ const isProt=e=>e[0].type==='bridge'||e[1].type==='bridge'||!!e[0].dna!==!!e[1].dna||(e[0].dna&&e[1].dna&&e[0].pair!==undefined&&e[0].pair===e[1].pair);
  for(const e of allEdges)if(isProt(e))activeEdges.push([e[0],e[1]]);
  for(const e of allEdges){
   if(isProt(e))continue;
@@ -1408,7 +1438,7 @@ let NODES=[];function buildNodes(){return (()=>{
   if(activeEdges.some(([c,d])=>segCross(a,b,c,d)))unlink(a,b);
   else activeEdges.push([a,b]);
  }
- // Wide-radius (±6 cells = 900px) non-crossing union-find reconnect so 0 islands remain
+ // Wide-radius non-crossing union-find reconnect so 0 islands remain without long chords
  {const up=N.map((_,i)=>i),R=N.length;up.push(R);
   const find=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i},join=(i,j)=>{up[find(i)]=find(j)};
   N.forEach(a=>{if(a.root)join(a.id,R);a.adj.forEach(b=>join(a.id,b))});
@@ -1421,10 +1451,31 @@ let NODES=[];function buildNodes(){return (()=>{
    if(find(a.id)===find(b.id)||activeEdges.some(([c,d])=>segCross(a,b,c,d)))continue;
    link(a,b);activeEdges.push([a,b]);join(a.id,b.id);
   }
-  for(const a of N){if(find(a.id)===find(R))continue;
-   let best=null,bd=Infinity;
-   for(const x of N)if(find(x.id)===find(a.id))for(const y of N)if(find(y.id)===find(R)){const d=(x.x-y.x)**2+(x.y-y.y)**2;if(d<bd){bd=d;best=[x,y]}}
-   if(!best)break;link(best[0],best[1]);join(best[0].id,best[1].id);
+  while(true){
+   let bestA=null,bestB=null,bd=Infinity;
+   for(const a of N){
+    if(find(a.id)===find(R))continue;
+    const gx=C(a.x),gy=C(a.y);
+    for(let dx=-4;dx<=4;dx++)for(let dy=-4;dy<=4;dy++){
+     for(const b of G.get((gx+dx)+','+(gy+dy))||[]){
+      if(find(b.id)!==find(R))continue;
+      const d=(a.x-b.x)**2+(a.y-b.y)**2;
+      if(d<bd){bd=d;bestA=a;bestB=b}
+     }
+    }
+   }
+   if(!bestA){
+    for(const a of N){
+     if(find(a.id)===find(R))continue;
+     for(const b of N){
+      if(find(b.id)!==find(R))continue;
+      const d=(a.x-b.x)**2+(a.y-b.y)**2;
+      if(d<bd){bd=d;bestA=a;bestB=b}
+     }
+    }
+   }
+   if(!bestA||!bestB)break;
+   link(bestA,bestB);activeEdges.push([bestA,bestB]);join(bestA.id,bestB.id);
   }
  }
  // Strict ID ranges: ids 0..2999 = Core (Ring 1-12), ids >= 3000 = Void Nebula (Ring 13-14) + DNA Helix (Ring 15+)
@@ -1434,17 +1485,51 @@ let NODES=[];function buildNodes(){return (()=>{
    const M=[];N.forEach(n=>{n.adj=n.adj.map(j=>perm[j]);n.id=perm[n.id];M[n.id]=n});
    N.splice(0,N.length,...M);
   }}
- // Tier-by-tier reachability: for every starLimit() step T, all stars with id<T must be reachable from Ring 1 using only ids<T
+ // Closest-frontier reachability per starLimit() tier T: connects nearest unreached star iteratively (no fan-out bundles)
  for(const T of [3000,3100,3200,3300,3400,3500,3700,3900,4100,4300,4500,4700,4900,5100,5300,5500]){
   const vis=new Set(),stk=[];
   N.forEach(n=>{if(n.root&&n.id<T){vis.add(n.id);stk.push(n.id)}});
   const grow=()=>{while(stk.length){const i=stk.pop();for(const j of N[i].adj)if(j<T&&!vis.has(j)){vis.add(j);stk.push(j)}}};
   grow();
-  for(let i=0;i<T&&i<N.length;i++){
-   if(vis.has(i))continue;
-   const a=N[i];let best=null,bd=Infinity;
-   for(const id of vis){const o=N[id],d=(a.x-o.x)**2+(a.y-o.y)**2;if(d<bd){bd=d;best=o}}
-   if(best){link(a,best);vis.add(a.id);stk.push(a.id);grow()}
+  const G=new Map(),C=v=>Math.floor(v/200);
+  for(let i=0;i<T&&i<N.length;i++){const n=N[i],k=C(n.x)+','+C(n.y);if(!G.has(k))G.set(k,[]);G.get(k).push(n)}
+  while(vis.size<Math.min(T,N.length)){
+   let bestA=null,bestB=null,bd=Infinity;
+   for(let i=0;i<T&&i<N.length;i++){
+    if(vis.has(i))continue;
+    const a=N[i],gx=C(a.x),gy=C(a.y);
+    for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++){
+     for(const b of G.get((gx+dx)+','+(gy+dy))||[]){
+      if(!vis.has(b.id)||b.adj.length>=4)continue;
+      const d=(a.x-b.x)**2+(a.y-b.y)**2;
+      if(d<bd){bd=d;bestA=a;bestB=b}
+     }
+    }
+   }
+   if(!bestA){
+    for(let i=0;i<T&&i<N.length;i++){
+     if(vis.has(i))continue;
+     const a=N[i];
+     for(const id of vis){
+      const b=N[id];
+      if(b.adj.length>=4)continue;
+      const d=(a.x-b.x)**2+(a.y-b.y)**2;
+      if(d<bd){bd=d;bestA=a;bestB=b}
+     }
+    }
+   }
+   if(!bestA){
+    for(let i=0;i<T&&i<N.length;i++){
+     if(vis.has(i))continue;
+     const a=N[i];
+     for(const id of vis){
+      const b=N[id],d=(a.x-b.x)**2+(a.y-b.y)**2;
+      if(d<bd){bd=d;bestA=a;bestB=b}
+     }
+    }
+   }
+   if(!bestA||!bestB)break;
+   link(bestA,bestB);vis.add(bestA.id);stk.push(bestA.id);grow();
   }
  }
  return N;
@@ -2760,7 +2845,7 @@ live.push(()=>{const t=S.stats,h=(t.play||0)/3600;rec.textContent=[['Play time',
 const sum=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h.toString(36)};
 const exportStr=()=>{const b=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const meta=`W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,16).replace('T','_')}`;return `CR1:${sum(b)}:${b}:${meta}`};
 function importStr(x){try{const [tag,h,b]=x.trim().split(':');if(tag!=='CR1'||sum(b)!==h)throw 0;const d=decodeURIComponent(escape(atob(b))),o=JSON.parse(d);if(!Array.isArray(o.lv))throw 0;localStorage.setItem(KEY,JSON.stringify(mergeSave(fresh(),o)));noSave=true;location.reload()}catch(e){say('Import failed: invalid or damaged save string.')}}
-function downloadSave(){const a=el('a');a.href=URL.createObjectURL(new Blob([exportStr()],{type:'text/plain'}));a.download=`cube-rift-v21.4-W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}
+function downloadSave(){const a=el('a');a.href=URL.createObjectURL(new Blob([exportStr()],{type:'text/plain'}));a.download=`cube-rift-v21.6-W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}
 const CODEX=(()=>{
  const list=[];
  for(let i=1;i<=40;i++)list.push([`Wave ${i*125}`,()=>S.maxWave>=i*125]);
@@ -2889,7 +2974,7 @@ btn(()=>`Active Save Slot: ${activeSlot==='1'?'1 (Main)':'2 (Pacing Test)'} (cli
 btn(()=>'Copy export string',()=>true,()=>{const x=exportStr();S.lastBackup=Date.now();navigator.clipboard?.writeText(x).then(()=>say('Save copied.'),()=>prompt('Copy your save:',x))});
 btn(()=>'Copy Discord Feedback Report',()=>true,()=>{const pm=Math.floor((S.stats.play||0)/60),
  sp=SPLITS.filter(w=>S.splits[w]!==undefined).map(w=>{const v=S.splits[w];if(v<0)return `W${w} cleared`;const q=Math.floor(v/60);return `W${w} ${Math.floor(q/60)}h ${q%60}m`}).join(', ')||'none yet',
- x=`v21.4 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${S.maxWave} · CP: ${chalDone()}/1250 · Splits: ${sp}\n${exportStr()}`;
+ x=`v21.6 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${S.maxWave} · CP: ${chalDone()}/1250 · Splits: ${sp}\n${exportStr()}`;
  if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>say('Copied Discord feedback report.'),()=>prompt('Copy your report:',x));else prompt('Copy your report:',x)});
 btn(()=>'Download .txt',()=>true,downloadSave);
 btn(()=>'Import save',()=>true,()=>{const x=prompt('Paste a CR1: save string');if(x)importStr(x)});
@@ -2897,8 +2982,14 @@ btn(()=>'Copy Build Loadout Code (CRB1:)',()=>true,()=>{const x=exportBuild();na
 btn(()=>'Import Build Loadout Code (CRB1:)',()=>true,()=>{const x=prompt('Paste a CRB1: build code');if(x)importBuild(x)});
 armBtn('erase',()=>'Erase save',()=>true,()=>{S=fresh();rebuild();skills();spawn();fReset()},'⚠️ Click again to confirm... (erases ALL progress)');
 
-head('Changelog (v21.4)',panel.stats,false);
-{const cl=el('div',box,'pet-stats',`v21.4
+head('Changelog (v21.6)',panel.stats,false);
+{const cl=el('div',box,'pet-stats',`v21.6
+• Canvas Aspect Fix: #c no longer stretches (fixed 800:500 ratio with proportional width clamp); Auto resolution now uses native device pixel ratio (up to 2x) for crisp rendering.
+
+v21.5
+• Astral Constellation Fan-Bundle Fix: Chained Void Nebula stars (IDs 3,000–3,499) locally along per-sector/ring Minimum Spanning Trees with single 1-to-1 bridge anchors instead of fanning dozens of outer stars onto shared inner nodes, enforced 1-to-1 DNA Double-Helix anchors, and capped reachability fallback node degree at <= 4 edges.
+
+v21.4
 • Fun-First Pacing Overhaul: Added Multi-Realm Minification Jumps (skipping multiple Realms at once when over-geared), Post-Warp Overkill Wave-Skipping (W101+), 15% Momentum Starting Floors, 4 Void Landmarks (W4,000–W14,000), +2 CP Blitz Overkill in Challenges, Early QoL Auto-Buy (5 Warps) & Auto-Feed (W250), and a clickable Top-HUD Next-Goal Compass.
 • Exploit & Softlock Fixes: Fixed Face 2 / Face 6 Wave 1 elemental healing softlock and added floating HEAL (Wrong Color) callouts; fixed restorePre() partial Rift Core restoration; blocked infinite Chrono Surge banking while Surge is active; added OS clock rollback guard; reset Avatar ultimates on Challenge start/end.
 • UI & Graphical Hardening: Unlocked #side scrolling at all desktop heights, allowed #hud to wrap 3 rows cleanly without clipping pills, moved pulseT border flash inside logical 800×500 resolution transform, relocated Rift Avatar to bottom-left plinth (x=28, y=452) clear of left-rail weapons, cleared Astral search filter on openMap(), and added Recommended badges to Core rules.
@@ -3089,7 +3180,7 @@ function ui(){
   return ['🎯 Push -> '+fmt(realmGate())+' HP (Minify)',null];
  };
  const [gTxt,gAct]=nextGoal();window.__goalAct=gAct;
- const hud=`<span class="hpill accent">v21.4</span><span class="hpill goal" onclick="if(window.__goalAct)window.__goalAct()" title="Your highest-value next milestone (click to jump)">${gTxt}</span>${(S.dim||0)>0||canDimShift()?`<span class="hpill" data-htip="dim" style="color:${canDimShift()?'#fde047':'#e879f9'};border-color:${canDimShift()?'#fde047':'#e879f9'}">Dim D${S.dim||0}${canDimShift()?' ★':''}</span>`:''}${(S.dimShards||0)>0||(S.dim||0)>0?`<span class="hpill" data-htip="ds" style="color:#e879f9">DS ${fmt(S.dimShards||0)}</span>`:''}${S.maxWave>=2000||(S.realm||0)>0||S.astralTotal>0||canMinify()?`<span class="hpill" data-htip="realm" style="color:${canMinify()?'#fde047':'#38bdf8'};border-color:${canMinify()?'#fde047':'#38bdf8'}">Realm R${S.realm||0}${canMinify()?' ★':''}</span>`:''}${(S.singularity||0)>0||(S.realm||0)>0?`<span class="hpill" data-htip="sing" style="color:#f472b6">Singularity ${fmt(S.singularity||0)}</span>`:''}${(S.titanRelics||0)>0||(S.titansKilled||0)>0?`<span class="hpill gold" data-htip="relic">Relics ${fmt(S.titanRelics||0)}</span>`:''}${S.surgeBank>0?`<span class="hpill accent" data-htip="surge">⚡ ${mmss(S.surgeBank)}${S.surgeOn?' 2×':''}</span>`:''}${ct()?`<span class="hpill legacy" data-htip="void">Void ${ct()}</span>`:''}<span class="hpill">Wave ${S.wave}${S.farm?' (farm)':''}</span><span class="hpill gold">Gold ${fmt(S.gold)}</span>${S.maxWave>=5?`<span class="hpill growth" data-htip="growth">Growth ${fmt(S.growth)}</span>`:''}<span class="hpill legacy" data-htip="legacy">Legacy ${fmt(S.legacy)} (+${fmt(S.legacyPending)})</span>${S.maxWave>=200?`<span class="hpill pet" data-htip="shards">Shards ${fmt(Math.floor(S.shards))}</span>`:''}<span class="hpill pet pet-cnt" data-htip="pet">Pet ${fmt(S.petCubes)}</span>${S.maxWave>=300?`<span class="hpill" data-htip="cp">CP ${cp()}/${chalDone()}</span>`:''}${S.maxWave>=2000?`<span class="hpill" data-htip="astral">Astral ${S.astralCubes}</span>`:''}<span class="hpill accent" data-htip="temp">Temporal ${tDisp} (${tRate().toFixed(1)}/m)</span>`;
+ const hud=`<span class="hpill accent">v21.5</span><span class="hpill goal" onclick="if(window.__goalAct)window.__goalAct()" title="Your highest-value next milestone (click to jump)">${gTxt}</span>${(S.dim||0)>0||canDimShift()?`<span class="hpill" data-htip="dim" style="color:${canDimShift()?'#fde047':'#e879f9'};border-color:${canDimShift()?'#fde047':'#e879f9'}">Dim D${S.dim||0}${canDimShift()?' ★':''}</span>`:''}${(S.dimShards||0)>0||(S.dim||0)>0?`<span class="hpill" data-htip="ds" style="color:#e879f9">DS ${fmt(S.dimShards||0)}</span>`:''}${S.maxWave>=2000||(S.realm||0)>0||S.astralTotal>0||canMinify()?`<span class="hpill" data-htip="realm" style="color:${canMinify()?'#fde047':'#38bdf8'};border-color:${canMinify()?'#fde047':'#38bdf8'}">Realm R${S.realm||0}${canMinify()?' ★':''}</span>`:''}${(S.singularity||0)>0||(S.realm||0)>0?`<span class="hpill" data-htip="sing" style="color:#f472b6">Singularity ${fmt(S.singularity||0)}</span>`:''}${(S.titanRelics||0)>0||(S.titansKilled||0)>0?`<span class="hpill gold" data-htip="relic">Relics ${fmt(S.titanRelics||0)}</span>`:''}${S.surgeBank>0?`<span class="hpill accent" data-htip="surge">⚡ ${mmss(S.surgeBank)}${S.surgeOn?' 2×':''}</span>`:''}${ct()?`<span class="hpill legacy" data-htip="void">Void ${ct()}</span>`:''}<span class="hpill">Wave ${S.wave}${S.farm?' (farm)':''}</span><span class="hpill gold">Gold ${fmt(S.gold)}</span>${S.maxWave>=5?`<span class="hpill growth" data-htip="growth">Growth ${fmt(S.growth)}</span>`:''}<span class="hpill legacy" data-htip="legacy">Legacy ${fmt(S.legacy)} (+${fmt(S.legacyPending)})</span>${S.maxWave>=200?`<span class="hpill pet" data-htip="shards">Shards ${fmt(Math.floor(S.shards))}</span>`:''}<span class="hpill pet pet-cnt" data-htip="pet">Pet ${fmt(S.petCubes)}</span>${S.maxWave>=300?`<span class="hpill" data-htip="cp">CP ${cp()}/${chalDone()}</span>`:''}${S.maxWave>=2000?`<span class="hpill" data-htip="astral">Astral ${S.astralCubes}</span>`:''}<span class="hpill accent" data-htip="temp">Temporal ${tDisp} (${tRate().toFixed(1)}/m)</span>`;
  if(hud!==lastHud)$('hud').innerHTML=lastHud=hud;
  tabBtns.forEach(o=>{o.b.hidden=(o.k==='pets'||o.k==='chal')&&S.maxWave<o.w;o.b.classList.toggle('on',v===o.k);o.b.classList.toggle('lock',S.maxWave<o.w);o.b.classList.toggle('new',S.maxWave>=o.w&&!S.seen[o.k]);panel[o.k].hidden=v!==o.k});
  const lane=v==='pets'&&open&&S.maxWave<200;
