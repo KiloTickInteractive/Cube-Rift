@@ -1890,10 +1890,11 @@ function drawMap(){
  const seen=n=>{if(n.id>=lim)return false;const x=OX+n.x*z,y=OY+n.y*z;return x>-80&&x<W+80&&y>-80&&y<H+80};
  const vis=NODES.filter(seen),vset=new Set(vis);
  const E={dim:[],far:[],on:[],plan:[],gold:[]};
- const edge=(a,pa,b,pb,on,p)=>{const gold=on&&a.arm!==undefined&&a.id<3000&&done[a.arm];E[p?'plan':gold?'gold':on?'on':(a.type==='bridge'||b.type==='bridge'||a.id>=3000||b.id>=3000)?'far':'dim'].push({x:pa.x,y:pa.y},{x:pb.x,y:pb.y})};
- NODES.forEach(n=>{if(n.id>=lim)return;if(n.root&&vset.has(n))edge(n,pt(n),n,O,owned.has(n.id),inP.has(n.id));
+ const edge=(a,ax,ay,b,bx,by,on,p)=>{const gold=on&&a.arm!==undefined&&a.id<3000&&done[a.arm];E[p?'plan':gold?'gold':on?'on':(a.type==='bridge'||b.type==='bridge'||a.id>=3000||b.id>=3000)?'far':'dim'].push({x:ax,y:ay},{x:bx,y:by})};
+ NODES.forEach(n=>{if(n.id>=lim)return;if(n.root&&vset.has(n)){pt(n);edge(n,OUT.x,OUT.y,n,O.x,O.y,owned.has(n.id),inP.has(n.id))}
   n.adj.forEach(j=>{if(j<n.id||j>=lim)return;const o=NODES[j];if(!vset.has(n)&&!vset.has(o))return;
-   edge(n,pt(n),o,pt(o),owned.has(n.id)&&owned.has(j),inP.has(n.id)&&(inP.has(j)||owned.has(j))||inP.has(j)&&owned.has(n.id))})});
+   pt(n);const ax=OUT.x,ay=OUT.y;pt(o);const bx=OUT.x,by=OUT.y;
+   edge(n,ax,ay,o,bx,by,owned.has(n.id)&&owned.has(j),inP.has(n.id)&&(inP.has(j)||owned.has(j))||inP.has(j)&&owned.has(n.id))})});
  const stroke=(L,c,w)=>{if(!L.length)return;m.strokeStyle=c;m.lineWidth=w;m.beginPath();for(let i=0;i<L.length;i+=2){m.moveTo(L[i].x,L[i].y);m.lineTo(L[i+1].x,L[i+1].y)}m.stroke()};
  stroke(E.dim,'rgba(145,185,235,0.24)',1);m.setLineDash([4,4]);stroke(E.far,'rgba(145,185,235,0.34)',1.4);m.setLineDash([]);stroke(E.on,'#7ee2a0',2);stroke(E.plan,'#ffe66d',2);stroke(E.gold,'rgba(255,215,120,.3)',7);stroke(E.gold,'#fff6d5',2);
  // origin spokes, arm-tinted
