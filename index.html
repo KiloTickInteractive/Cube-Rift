@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v21.1c</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v21.2</title>
 <style>
 body{margin:0;background:#10131c;color:#e8ecf5;font:14px system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px;padding:10px}
 #left{flex:2 1 460px}#side{order:-1;flex:1 1 300px;max-height:96vh;overflow:auto}
@@ -158,7 +158,7 @@ html,body{height:100dvh;box-sizing:border-box;padding:6px;overflow:hidden}
 <div id="splash">
   <canvas id="splashCv" width="140" height="140"></canvas>
   <h1>CUBE RIFT</h1>
-  <div class="sp-ver">VERSION v21.1c</div>
+  <div class="sp-ver">VERSION v21.2</div>
   <div id="splashBarWrap"><div id="splashBar"></div></div>
   <div id="splashStatus">18% · Loading Save & Theme...</div>
   <button id="splashEnter" disabled>Enter Cube Rift</button>
@@ -213,7 +213,7 @@ html,body{height:100dvh;box-sizing:border-box;padding:6px;overflow:hidden}
 <div id="side"></div><div id="guideModal" hidden></div>
 <div id="saver" hidden style="position:fixed;inset:0;z-index:20;background:#03050a;color:#94a3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;user-select:none;cursor:pointer">
 <div id="saverBox" style="border:1px solid #1e293b;background:#090d16;border-radius:12px;padding:18px 24px;min-width:290px;max-width:90vw;text-align:center;box-shadow:0 0 40px rgba(56,189,248,0.08)">
-<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v21.1c · POWER-SAVE SCREENSAVER</div>
+<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v21.2 · POWER-SAVE SCREENSAVER</div>
 <div id="saverLive" style="font-size:13px;line-height:1.7;color:#e2e8f0;font-variant-numeric:tabular-nums"></div>
 <div style="margin-top:10px;font-size:11px;color:#64748b">100% Live Web Worker Simulation Active · Click or press any key to wake</div>
 </div></div>
@@ -448,7 +448,7 @@ function skillStep(real){
 // ---- slots, challenge flags, skill totals ----
 let SK={},noSave=false;
 const sk=k=>SK[k]||0;
-const slotReq=(w,n)=>{const o=w*3+n+1;return o===1?10:o<=3?o*30:90+(o-3)*45}; // weapon 1 slot 1 opens at W10 so the first boss mod is usable at once
+const slotReq=(w,n)=>{const o=order.indexOf(w)*3+n+1;return o===1?10:o<=3?o*30:90+(o-3)*45}; // weapon 1 slot 1 opens at W10 so the first boss mod is usable at once
 const slotsFor=i=>{const n=[0,1,2].filter(x=>S.maxWave>=slotReq(i,x)).length;return n===3&&A.k.mod4?4:n};
 const ch=(...c)=>!!S.activeChal&&c.includes(S.activeChal.c);
 const allowed=i=>ch(1)?i<3:ch(2)?i===0:true;
@@ -1580,7 +1580,7 @@ function movePets(dt){
   if(id==='arc'){const pr=a.filter(c=>c.growth||c.pet),l=pr.length?pr:a,n=l.length||1;ease(p,l.reduce((s,c)=>s+c.x,0)/n||400,(l.reduce((s,c)=>s+c.y,0)/n||220)+14*Math.sin(clock*3),3.5,dt)}
   if(id==='needle'){if((p.t-=dt)<=0&&a.length){p.t=.9;p.tx=Math.max(80,Math.min(720,pick(a).x))}ease(p,p.tx,390+14*Math.sin(clock*5),5,dt)}
   if(id==='prism'||id==='volt'||id==='wisp'){const idx=arena().indexOf(id);ease(p,240+((idx*130)%320)+60*Math.sin(clock*1.4+idx),135+20*Math.cos(clock*2+idx),4,dt)}
-  if(id==='leech'){const w=weakest()||a[0];if(w)ease(p,w.x+(w.x>400?-55:55),w.y,6,dt)}
+  if(id==='leech'){const w=weakest()||a[0];if(w)ease(p,w.x+Math.cos(clock*3.2)*58,w.y+Math.sin(clock*3.2)*58,6,dt)}
   if(id==='nova')ease(p,400+30*Math.cos(clock*1.2),225+20*Math.sin(clock*1.2),4,dt);
   if(id==='titan'){const b=a.find(c=>c.boss||c.mutant)||a[0];if(b)ease(p,b.x,Math.min(410,b.y+68),4.5,dt)}
   if(id==='chrono')ease(p,400+280*Math.sin(clock*1.1),64,6,dt);
@@ -1608,7 +1608,7 @@ function petStep(dt){
    beam(from,{x:from.x+ux*900,y:from.y+uy*900},p.c);a.filter(o=>(o.x-from.x)*ux+(o.y-from.y)*uy>0&&Math.abs((o.x-from.x)*uy-(o.y-from.y)*ux)<o.s/2).forEach(o=>(ring(o,p.c,12),0)||hit(o,d*(o.boss&&evo(id)?1.5:1)))}
   if(id==='orbit')(evo(id)?[0,Math.PI]:[0]).forEach(off=>{const o=orbitPos(off),t=a.filter(c=>Math.abs(c.x-o.x)<c.s/2+14&&Math.abs(c.y-o.y)<c.s/2+14);t.forEach(c=>{ring(c,p.c,12);hit(c,.2*d)});first=first||t[0]});
   if(id==='prism'){const ts=a.slice(0,evo(id)?2:1);ts.forEach(o=>{beam(from,o,p.c);hit(o,d*typeBonus())});first=ts[0]}
-  if(id==='leech'){const w=weakest();if(w){beam(from,w,p.c);hit(w,d*(w.hp<w.max*.5?2:1));if(w.hp<=0&&evo(id))S.skCd=S.skCd.map(t=>t>5?Math.max(5,t-1):t);first=w}}
+  if(id==='leech'){const w=weakest();if(w){from.x=w.x;from.y=w.y;beam(from,w,p.c);hit(w,d*(w.hp<w.max*.5?2:1));if(w.hp<=0&&evo(id))S.skCd=S.skCd.map(t=>t>5?Math.max(5,t-1):t);first=w}}
   if(id==='nova'){const R=evo(id)?240:160;ring({x:400,y:225},p.c,R,.45);const hitL=a.filter(o=>dist(o,{x:400,y:225})<R);hitL.forEach(o=>{ring(o,p.c,10);hit(o,d)});first=hitL[0]}
   if(id==='volt'){const t1=pick(a);if(t1){beam(from,t1,p.c);hit(t1,d);const jumps=evo(id)?[0.6,0.4]:[0.6];let prev=t1;jumps.forEach(m_=>{const nx=pick(a.filter(o=>o!==prev));if(nx){beam(prev,nx,p.c);hit(nx,d*m_);prev=nx}});first=t1}}
   if(id==='titan'){const t=a.find(c=>c.boss||c.mutant)||pick(a);if(t){beam(from,t,p.c);ring(t,p.c,28,.6);hit(t,d*(t.boss||t.mutant?1.5:1));first=t}}
@@ -2336,7 +2336,7 @@ gate(panel.mods,10,p=>{
     live.push(()=>{cs.forEach(b=>b.hidden=S.coreRules[n].r!=='custom');rd.textContent=RDESC[S.coreRules[n].r]||''});box=outer})}
   live.push(()=>{inv.textContent=CORETYPES.map(t=>{const l=[];for(let n=1;n<=10;n++)if(coreCount(t,n))l.push(`T${n}×${coreCount(t,n)}`);return `${CORE[t].n}: ${l.join(' · ')||'none'}`}).join('\n')})});
  const grid=el('div',p,'grid');
- CFG.weapons.forEach((w,i)=>{const c=el('div',grid,'card');el('b',c,'',w.n);el('div',c,'pet-stats',w.desc);el('div',c,'pet-stats',`Affinity: ${w.aff.join(', ')}`);const sl=el('div',c,'pet-stats'),row=el('div',c,'chips');
+ order.forEach(i=>{const w=CFG.weapons[i],c=el('div',grid,'card');el('b',c,'',w.n);el('div',c,'pet-stats',w.desc);el('div',c,'pet-stats',`Affinity: ${w.aff.join(', ')}`);const sl=el('div',c,'pet-stats'),row=el('div',c,'chips');
   const sockRow=el('div',c,'inline'),tray=el('div',c,'tray');let open=-1,sig='';
   const badges=[0,1,2].map(s=>{const x=el('button',sockRow);x.onclick=()=>{open=open===s?-1:s;ui()};return x});
   live.push(()=>{sockRow.hidden=S.maxWave<600;tray.hidden=sockRow.hidden||open<0;
@@ -2737,7 +2737,7 @@ live.push(()=>{const t=S.stats,h=(t.play||0)/3600;rec.textContent=[['Play time',
 const sum=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h.toString(36)};
 const exportStr=()=>{const b=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const meta=`W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,16).replace('T','_')}`;return `CR1:${sum(b)}:${b}:${meta}`};
 function importStr(x){try{const [tag,h,b]=x.trim().split(':');if(tag!=='CR1'||sum(b)!==h)throw 0;const d=decodeURIComponent(escape(atob(b))),o=JSON.parse(d);if(!Array.isArray(o.lv))throw 0;localStorage.setItem(KEY,JSON.stringify(mergeSave(fresh(),o)));noSave=true;location.reload()}catch(e){say('Import failed: invalid or damaged save string.')}}
-function downloadSave(){const a=el('a');a.href=URL.createObjectURL(new Blob([exportStr()],{type:'text/plain'}));a.download=`cube-rift-v21.1c-W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}
+function downloadSave(){const a=el('a');a.href=URL.createObjectURL(new Blob([exportStr()],{type:'text/plain'}));a.download=`cube-rift-v21.2-W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}
 const CODEX=(()=>{
  const list=[];
  for(let i=1;i<=40;i++)list.push([`Wave ${i*125}`,()=>S.maxWave>=i*125]);
@@ -2866,7 +2866,7 @@ btn(()=>`Active Save Slot: ${activeSlot==='1'?'1 (Main)':'2 (Pacing Test)'} (cli
 btn(()=>'Copy export string',()=>true,()=>{const x=exportStr();S.lastBackup=Date.now();navigator.clipboard?.writeText(x).then(()=>say('Save copied.'),()=>prompt('Copy your save:',x))});
 btn(()=>'Copy Discord Feedback Report',()=>true,()=>{const pm=Math.floor((S.stats.play||0)/60),
  sp=SPLITS.filter(w=>S.splits[w]!==undefined).map(w=>{const v=S.splits[w];if(v<0)return `W${w} cleared`;const q=Math.floor(v/60);return `W${w} ${Math.floor(q/60)}h ${q%60}m`}).join(', ')||'none yet',
- x=`v21.1c · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${S.maxWave} · CP: ${chalDone()}/1250 · Splits: ${sp}\n${exportStr()}`;
+ x=`v21.2 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${S.maxWave} · CP: ${chalDone()}/1250 · Splits: ${sp}\n${exportStr()}`;
  if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>say('Copied Discord feedback report.'),()=>prompt('Copy your report:',x));else prompt('Copy your report:',x)});
 btn(()=>'Download .txt',()=>true,downloadSave);
 btn(()=>'Import save',()=>true,()=>{const x=prompt('Paste a CR1: save string');if(x)importStr(x)});
@@ -2874,8 +2874,12 @@ btn(()=>'Copy Build Loadout Code (CRB1:)',()=>true,()=>{const x=exportBuild();na
 btn(()=>'Import Build Loadout Code (CRB1:)',()=>true,()=>{const x=prompt('Paste a CRB1: build code');if(x)importBuild(x)});
 armBtn('erase',()=>'Erase save',()=>true,()=>{S=fresh();rebuild();skills();spawn();fReset()},'⚠️ Click again to confirm... (erases ALL progress)');
 
-head('Changelog (v21.1b)',panel.stats,false);
-{const cl=el('div',box,'pet-stats',`v21.1b
+head('Changelog (v21.2)',panel.stats,false);
+{const cl=el('div',box,'pet-stats',`v21.2
+• Loadouts & Mods Weapon Order Fix: Sorted Loadouts & Mods weapon cards and modifier socket unlock waves (W90–W315) by base weapon cost so Echo Blaster (25g) unlocks ahead of Nova Launcher (250g) while keeping CR1: / CRB1: indices 100% compatible.
+• Leech Arena Movement & Lunge: Added a 58px circling stalk orbit around Leech's weakest target and a direct attack lunge on strike.
+
+v21.1b
 • Larger Boss Header & Top-Rail Spacing: Enlarged the active Boss banner to bold 16px (18px <5s) inside a dark backing pill and moved top-rail weapons to y=46 so Echo Blaster never overlaps the Boss countdown timer.
 • Zero-Hop Top HUD: Formatted Legacy and Pet HUD pills with fmt() so 10-digit numbers never bloat Row 1 or bounce Pet between lines.
 • System Guides Audit: Reordered World Minification (10000) before Layer 4 Hypercube (30000), fixed locked guide unlock labels, corrected Skill Mastery Realm scaling (Lv 50–200), 3-socket Rift Cores (Face 5 R33), 4 Research slots, plain-English Void Corruption caps, and all v21.1 automation rules.
@@ -3044,7 +3048,7 @@ let lastHud='';
 function ui(){
  const v=S.view,open=S.maxWave>=req(v);if(open)S.seen[v]=1;
  const tDisp=S.temporal<1e4?S.temporal.toFixed(1):fmt(S.temporal);
- const hud=`<span class="hpill accent">v21.1c</span>${(S.dim||0)>0||canDimShift()?`<span class="hpill" data-htip="dim" style="color:${canDimShift()?'#fde047':'#e879f9'};border-color:${canDimShift()?'#fde047':'#e879f9'}">Dim D${S.dim||0}${canDimShift()?' ★':''}</span>`:''}${(S.dimShards||0)>0||(S.dim||0)>0?`<span class="hpill" data-htip="ds" style="color:#e879f9">DS ${fmt(S.dimShards||0)}</span>`:''}${S.maxWave>=2000||(S.realm||0)>0||S.astralTotal>0||canMinify()?`<span class="hpill" data-htip="realm" style="color:${canMinify()?'#fde047':'#38bdf8'};border-color:${canMinify()?'#fde047':'#38bdf8'}">Realm R${S.realm||0}${canMinify()?' ★':''}</span>`:''}${(S.singularity||0)>0||(S.realm||0)>0?`<span class="hpill" data-htip="sing" style="color:#f472b6">Singularity ${fmt(S.singularity||0)}</span>`:''}${(S.titanRelics||0)>0||(S.titansKilled||0)>0?`<span class="hpill gold" data-htip="relic">Relics ${fmt(S.titanRelics||0)}</span>`:''}${S.surgeBank>0?`<span class="hpill accent" data-htip="surge">⚡ ${mmss(S.surgeBank)}${S.surgeOn?' 2×':''}</span>`:''}${ct()?`<span class="hpill legacy" data-htip="void">Void ${ct()}</span>`:''}<span class="hpill">Wave ${S.wave}${S.farm?' (farm)':''}</span><span class="hpill gold">Gold ${fmt(S.gold)}</span>${S.maxWave>=5?`<span class="hpill growth" data-htip="growth">Growth ${fmt(S.growth)}</span>`:''}<span class="hpill legacy" data-htip="legacy">Legacy ${fmt(S.legacy)} (+${fmt(S.legacyPending)})</span>${S.maxWave>=200?`<span class="hpill pet" data-htip="shards">Shards ${fmt(Math.floor(S.shards))}</span>`:''}<span class="hpill pet pet-cnt" data-htip="pet">Pet ${fmt(S.petCubes)}</span>${S.maxWave>=300?`<span class="hpill" data-htip="cp">CP ${cp()}/${chalDone()}</span>`:''}${S.maxWave>=2000?`<span class="hpill" data-htip="astral">Astral ${S.astralCubes}</span>`:''}<span class="hpill accent" data-htip="temp">Temporal ${tDisp} (${tRate().toFixed(1)}/m)</span>`;
+ const hud=`<span class="hpill accent">v21.2</span>${(S.dim||0)>0||canDimShift()?`<span class="hpill" data-htip="dim" style="color:${canDimShift()?'#fde047':'#e879f9'};border-color:${canDimShift()?'#fde047':'#e879f9'}">Dim D${S.dim||0}${canDimShift()?' ★':''}</span>`:''}${(S.dimShards||0)>0||(S.dim||0)>0?`<span class="hpill" data-htip="ds" style="color:#e879f9">DS ${fmt(S.dimShards||0)}</span>`:''}${S.maxWave>=2000||(S.realm||0)>0||S.astralTotal>0||canMinify()?`<span class="hpill" data-htip="realm" style="color:${canMinify()?'#fde047':'#38bdf8'};border-color:${canMinify()?'#fde047':'#38bdf8'}">Realm R${S.realm||0}${canMinify()?' ★':''}</span>`:''}${(S.singularity||0)>0||(S.realm||0)>0?`<span class="hpill" data-htip="sing" style="color:#f472b6">Singularity ${fmt(S.singularity||0)}</span>`:''}${(S.titanRelics||0)>0||(S.titansKilled||0)>0?`<span class="hpill gold" data-htip="relic">Relics ${fmt(S.titanRelics||0)}</span>`:''}${S.surgeBank>0?`<span class="hpill accent" data-htip="surge">⚡ ${mmss(S.surgeBank)}${S.surgeOn?' 2×':''}</span>`:''}${ct()?`<span class="hpill legacy" data-htip="void">Void ${ct()}</span>`:''}<span class="hpill">Wave ${S.wave}${S.farm?' (farm)':''}</span><span class="hpill gold">Gold ${fmt(S.gold)}</span>${S.maxWave>=5?`<span class="hpill growth" data-htip="growth">Growth ${fmt(S.growth)}</span>`:''}<span class="hpill legacy" data-htip="legacy">Legacy ${fmt(S.legacy)} (+${fmt(S.legacyPending)})</span>${S.maxWave>=200?`<span class="hpill pet" data-htip="shards">Shards ${fmt(Math.floor(S.shards))}</span>`:''}<span class="hpill pet pet-cnt" data-htip="pet">Pet ${fmt(S.petCubes)}</span>${S.maxWave>=300?`<span class="hpill" data-htip="cp">CP ${cp()}/${chalDone()}</span>`:''}${S.maxWave>=2000?`<span class="hpill" data-htip="astral">Astral ${S.astralCubes}</span>`:''}<span class="hpill accent" data-htip="temp">Temporal ${tDisp} (${tRate().toFixed(1)}/m)</span>`;
  if(hud!==lastHud)$('hud').innerHTML=lastHud=hud;
  tabBtns.forEach(o=>{o.b.hidden=(o.k==='pets'||o.k==='chal')&&S.maxWave<o.w;o.b.classList.toggle('on',v===o.k);o.b.classList.toggle('lock',S.maxWave<o.w);o.b.classList.toggle('new',S.maxWave>=o.w&&!S.seen[o.k]);panel[o.k].hidden=v!==o.k});
  const lane=v==='pets'&&open&&S.maxWave<200;
