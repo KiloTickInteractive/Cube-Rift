@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v21.6</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v21.7</title>
 <style>
 body{margin:0;background:#10131c;color:#e8ecf5;font:14px system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px;padding:10px}
 #left{flex:2 1 460px}#side{order:-1;flex:1 1 300px;max-height:96vh;overflow:auto}
@@ -159,7 +159,7 @@ html,body{height:100dvh;box-sizing:border-box;padding:6px;overflow:hidden}
 <div id="splash">
   <canvas id="splashCv" width="140" height="140"></canvas>
   <h1>CUBE RIFT</h1>
-  <div class="sp-ver">VERSION v21.6</div>
+  <div class="sp-ver">VERSION v21.7</div>
   <div id="splashBarWrap"><div id="splashBar"></div></div>
   <div id="splashStatus">18% · Loading Save & Theme...</div>
   <button id="splashEnter" disabled>Enter Cube Rift</button>
@@ -214,14 +214,14 @@ html,body{height:100dvh;box-sizing:border-box;padding:6px;overflow:hidden}
 <div id="side"></div><div id="guideModal" hidden></div>
 <div id="saver" hidden style="position:fixed;inset:0;z-index:20;background:#03050a;color:#94a3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;user-select:none;cursor:pointer">
 <div id="saverBox" style="border:1px solid #1e293b;background:#090d16;border-radius:12px;padding:18px 24px;min-width:290px;max-width:90vw;text-align:center;box-shadow:0 0 40px rgba(56,189,248,0.08)">
-<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v21.6 · POWER-SAVE SCREENSAVER</div>
+<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v21.7 · POWER-SAVE SCREENSAVER</div>
 <div id="saverLive" style="font-size:13px;line-height:1.7;color:#e2e8f0;font-variant-numeric:tabular-nums"></div>
 <div style="margin-top:10px;font-size:11px;color:#64748b">100% Live Web Worker Simulation Active · Click or press any key to wake</div>
 </div></div>
 <script>
 // ---- tuning data: change numbers here ----
 const CFG={hp:10,// pacing: [up to wave, health growth per wave]; goldPow below 1 makes gold grow slower than health
-hpBands:[[100,1.1367],[500,1.0251],[1000,1.0220],[2000,1.0185],[Infinity,1.0130]],goldPow:.5,
+hpBands:[[100,1.1367],[500,1.0251],[1000,1.0220],[2000,1.0185],[Infinity,1.0112]],goldPow:.5,
 gold:.2,petChance:.035,bossEvery:10,bossHp:12,bossTime:30,legacyFrom:100,growthChance:.04,offlineCapMin:480,growEvery:20,maxCubes:40,splash:90,modK:.3,modCap:250,
 mods:[{k:'splash',n:'Splash',desc:'Hits up to 3 cubes near the target (+5% damage per cube hit).',base:.30},{k:'bounce',n:'Bounce',desc:'Jumps up to 2 times to far cubes (100%, then 70%).',base:.45},{k:'split',n:'Split',desc:'Fires 3 shards at other cubes; +50% against already damaged cubes.',base:.18},{k:'scatter',n:'Scatter',desc:'Launches 4 arcing shots at random cubes.',base:.14},{k:'burst',n:'Burst',desc:'Extra hit on the target; +25% against bosses or cubes above 80% HP.',base:.40},{k:'homing',n:'Homing',desc:'Seeks the weakest cube; overkill carries to the next weakest.',base:.45},{k:'pierce',n:'Pierce',desc:'Vertical beam hitting up to 4 cubes in the target column.',base:.35},{k:'chain',n:'Chain',desc:'Lightning to 3 other cubes (100/80/60%), Growth cubes first.',base:.25}],
 weapons:[
@@ -250,18 +250,18 @@ const rollTypes=()=>CFG.weapons.map(()=>pick(Object.keys(TYPES)));
 const rollTypes2=t1=>t1.map(t=>pick(Object.keys(TYPES).filter(k=>k!==t)));
 const CORECOLS=['crimson','azure','emerald','violet'],RULES=['match','prismatic','mono','custom'];
 const defRules=()=>['match','mono','prismatic','custom'].map(r=>({r,c:['crimson','azure']}));
-const fresh=()=>{const t1=rollTypes();return {coreRules:defRules(),preBossCores:null,autoSkill:'off',autoSkillMask:[true,true,true,true],skillMastery:[0,0,0,0],surgeBank:0,surgeOn:false,corr:0,corrMax:0,skCd:[0,0,0,0],runTime:0,bossesKilled:0,gold:0,wave:1,lv:[1,0,0,0,0,0,0],gl:[0,0,0,0,0,0,0],growth:0,legacy:0,legacyTotal:0,legacyPending:0,art:{},farm:false,mod:{},dup:{},eq:[[],[],[],[],[],[],[]],temporal:0,tl:{},last:Date.now(),checked:0,wType:t1,wType2:rollTypes2(t1),buyMode:'1',petCubes:0,petRank:{spark:1},petFed:{},petDup:{},petActive:['spark'],petSel:'spark',view:'rift',fpsMode:'vsync',resScale:'auto',uiScale:'100',notation:'sci',fxLevel:'full',cosmicFx:true,saverIdleMin:0,touchInfo:false,maxWave:1,fMaxStage:1,astralTotal:0,seen:{rift:1,stats:1},tipsSeen:{},presets:[null,null,null,null],activePreset:null,preBossActive:null,growthMode:'1',confirmExt:false,mutUp:{},autoSwap:false,preBossPreset:null,chalProgress:Array(10).fill(0),activeChal:null,chalNodes:{},splits:{},chalBestWave:Array(10).fill(1),cores:{},wCores:[[],[],[],[],[],[],[]],stats:{},petFrontier:[],fStage:1,fFarm:false,shards:0,fShop:{},petXp:{},petLv:{},astralCubes:0,nodes:[],auto:{},research:{},resProg:{},resActive:[],astralSpec:'balanced',autoAstralSpec:false,autoReticle:false,autoMinify:false,autoAvatar:false,mapHoverTips:true,lastBackup:Date.now(),realm:0,singularity:0,singUpg:{might:0,echo:0,bounty:0},dim:0,dimShards:0,dimLaws:{vanguard:0,blitz:0,echo:0,bounty:0},doctrine:'none',theme:'tactical',titanRelics:0,titansKilled:0,artOC:{},gauntletBest:0,customTheme:{bg:'#0b0f19',panel:'#111827',card:'#172033',accent:'#38bdf8',fg:'#f8fafc'},petAsc:{},petExp:[],fAutoPush:false,fBless:null,fBlessStages:0,fTacCd:[0,0,0],landmarks:{},faceBestWave:[1,1,1,1,1,1],cube:{face:0,best:[0,0,0,0,0,0],shards:0,essence:0,upg:{mom:0,mem:0,av:0,res:0,con:0},cos:0,revealed:false}}};
+const fresh=()=>{const t1=rollTypes();return {coreRules:defRules(),preBossCores:null,autoSkill:'off',autoSkillMask:[true,true,true,true],skillMastery:[0,0,0,0],surgeBank:0,surgeOn:false,corr:0,corrMax:0,skCd:[0,0,0,0],runTime:0,bossesKilled:0,gold:0,wave:1,lv:[1,0,0,0,0,0,0],gl:[0,0,0,0,0,0,0],growth:0,legacy:0,legacyTotal:0,legacyPending:0,art:{},farm:false,mod:{},dup:{},eq:[[],[],[],[],[],[],[]],temporal:0,tl:{},last:Date.now(),checked:0,wType:t1,wType2:rollTypes2(t1),buyMode:'1',petCubes:0,petRank:{spark:1},petFed:{},petDup:{},petActive:['spark'],petSel:'spark',view:'rift',fpsMode:'vsync',resScale:'auto',uiScale:'100',notation:'sci',fxLevel:'full',cosmicFx:true,saverIdleMin:0,touchInfo:false,maxWave:1,fMaxStage:1,astralTotal:0,seen:{rift:1,stats:1},tipsSeen:{},presets:[null,null,null,null],activePreset:null,preBossActive:null,growthMode:'1',confirmExt:false,mutUp:{},autoSwap:false,preBossPreset:null,chalProgress:Array(10).fill(0),activeChal:null,chalNodes:{},cpAlloc:{off:0,gold:0,cube:0},splits:{},chalBestWave:Array(10).fill(1),cores:{},wCores:[[],[],[],[],[],[],[]],stats:{},petFrontier:[],fStage:1,fFarm:false,shards:0,fShop:{},petXp:{},petLv:{},astralCubes:0,nodes:[],auto:{},research:{},resProg:{},resActive:[],astralSpec:'balanced',autoAstralSpec:false,autoReticle:false,autoMinify:false,autoAvatar:false,mapHoverTips:true,lastBackup:Date.now(),realm:0,singularity:0,singUpg:{might:0,echo:0,bounty:0},dim:0,dimShards:0,dimLaws:{vanguard:0,blitz:0,echo:0,bounty:0},doctrine:'none',theme:'tactical',titanRelics:0,titansKilled:0,artOC:{},gauntletBest:0,customTheme:{bg:'#0b0f19',panel:'#111827',card:'#172033',accent:'#38bdf8',fg:'#f8fafc'},petAsc:{},petExp:[],fAutoPush:false,fBless:null,fBlessStages:0,fTacCd:[0,0,0],landmarks:{},faceBestWave:[1,1,1,1,1,1],cube:{face:0,best:[0,0,0,0,0,0],shards:0,essence:0,upg:{mom:0,mem:0,av:0,res:0,con:0},cos:0,revealed:false}}};
 // ---- Temporal Research Lab data: key, name, max level, base cost, growth, description ----
 const RES=[['compress','Wave Compression',10,150,1.65,'Boss every 10 - floor(Lv/2) waves, +10% wave-skip bonus per level'],
 ['battery','Chrono Capacitor',10,120,1.60,'+12h offline cap (max 7 days) and +1.5% offline efficiency per level'],
 ['coreTier','Core Resonance',10,200,1.75,'+15% Rift Core drop chance per level, +1 minimum Core Tier every 5 levels'],
 ['carto','Nebula Cartography',5,250,2.20,'+100 Void Nebula stars per level'],
 ['matrix','Doctrine Matrix',20,180,1.50,'+2% (multiplicative) Challenge Skill Tree node and Pet Milestone power per level']];
-const RES2=[['hyperCompress','Singularity Compression',10,25000,2.25,'+15% overkill skip cap, +1 flat skip/lv, +5% Singularity progress/lv'],
-['manifold','Quantum Lab Manifold',5,50000,2.60,'+1 Research slot at Lv 1 (2->3) and +25% multiplicative Research speed/lv'],
-['astralCondenser','Astral Lattice Condenser',15,35000,2.15,'+8% multiplicative Astral Cube gain/lv and -1% Astral star cost/lv (max -15%)'],
-['coreOverdrive','Abyssal Core Synthesis',10,45000,2.30,'+1 min Rift Core drop tier every 2 levels and +10% Core effect power/lv'],
-['hyperCarto','Hypercube Cartography',10,100000,2.50,'+200 Outer Hypercube DNA Cosmos stars per level (3,500 -> 5,500)']];
+const RES2=[['hyperCompress','Singularity Compression',10,1800,1.75,'+15% overkill skip cap, +1 flat skip/lv, +5% Singularity progress/lv'],
+['manifold','Quantum Lab Manifold',5,2500,1.85,'+1 Research slot at Lv 1 (2->3) and +25% multiplicative Research speed/lv'],
+['astralCondenser','Astral Lattice Condenser',15,1500,1.70,'+8% multiplicative Astral Cube gain/lv and -1% Astral star cost/lv (max -15%)'],
+['coreOverdrive','Abyssal Core Synthesis',10,2200,1.80,'+1 min Rift Core drop tier every 2 levels and +10% Core effect power/lv'],
+['hyperCarto','Hypercube Cartography',10,3000,1.85,'+200 Outer Hypercube DNA Cosmos stars per level (3,500 -> 5,500)']];
 const ALL_RES=[...RES,...RES2];
 const res1Done=()=>RES.every(([k,,m])=>rl(k)>=m);
 // merge a saved object key-by-key over defaults; wrong types, shapes or non-finite numbers fall back to the default
@@ -284,6 +284,7 @@ function mergeSave(base,d){
   else if(k==='nodes'){if(Array.isArray(b))base.nodes=ids(b,5500)}
   else if(k==='resActive'){if(Array.isArray(b))base.resActive=[...new Set(b.filter(x=>ALL_RES.some(r=>r[0]===x)))]}
   else if(k==='chalNodes'){if(Array.isArray(b)){const o={};ids(b,100).forEach(x=>o[x]=1);base.chalNodes=o}else if(isObj(b)){const o={};for(const kk of Object.keys(b)){const id=+kk,r=b[kk];if(Number.isInteger(id)&&id>=0&&id<100&&fin(r)&&r>0)o[id]=Math.min(10,Math.floor(r))}base.chalNodes=o}}
+  else if(k==='cpAlloc'&&isObj(b)){for(const ck of ['off','gold','cube'])if(fin(b[ck])&&b[ck]>=0)base.cpAlloc[ck]=Math.min(250,Math.floor(b[ck]))}
   else if(k==='wCores'){if(Array.isArray(b)&&b.length===7&&b.every(x=>Array.isArray(x)&&x.length<=3&&x.every(q=>q===''||CORE_RE.test(q))))base.wCores=b}
   else if(k==='petActive'||k==='petFrontier'){if(Array.isArray(b))base[k]=b.filter(x=>typeof x==='string')}
  else if(k==='petExp'){if(Array.isArray(b))base.petExp=b.filter(e=>isObj(e)&&typeof e.k==='string'&&typeof e.n==='string'&&Array.isArray(e.pets)&&fin(e.end)&&fin(e.cubes)&&fin(e.shards)).slice(0,2)}
@@ -403,10 +404,10 @@ function socketRule(p){
   const want=r==='match'?[byType[TYPES[S.wType[i]].t]]:r==='mono'?[mono]:r==='prismatic'?[CORECOLS[k++%4]]:[c[s]];
   const v=best(want)||best(CORECOLS);if(!v)return;socket(i,s,v)} // fall back to any color rather than leave a slot empty
 }
-// ---- v14: Weapon Mastery (every 500 levels from 3,000) ----
-const mastery=i=>S.lv[i]<3000?0:Math.floor((S.lv[i]-3000)/500)+1;
+// ---- v21.7: Weapon Mastery (every 250 levels from 1,000) ----
+const mastery=i=>S.lv[i]<1000?0:Math.floor((S.lv[i]-1000)/250)+1;
 const mPerk=(i,cap)=>Math.min(cap,mastery(i));
-const masteryDmg=i=>1.5**Math.min(200,mastery(i));
+const masteryDmg=i=>1.5**Math.min(250,mastery(i));
 const PERKS=[
  m=>`clicks arc to ${Math.min(5,m)} extra cube(s) at 40%`,
  m=>`+${6*Math.min(10,m)}px blast radius`,
@@ -415,7 +416,7 @@ const PERKS=[
  m=>`no color penalty, +${8*Math.min(10,m)}% vs shields`,
  m=>`+${8*Math.min(10,m)}px blast radius`,
  m=>`+${Math.min(5,m)} ricochet(s)`];
-const masteryText=i=>{const m=mastery(i);return m?`★ Mastery ${m}: ×${fmt(masteryDmg(i))} dmg · ${PERKS[i](m)}`:S.lv[i]>=2000?'☆ Mastery unlocks at Lv 3,000':''};
+const masteryText=i=>{const m=mastery(i);return m?`★ Mastery ${m}: ×${fmt(masteryDmg(i))} dmg · ${PERKS[i](m)}`:S.lv[i]>=750?'☆ Mastery unlocks at Lv 1,000':''};
 // ---- v14: Void Corruption (Tier 0-100) ----
 const corrOpen=()=>S.maxWave>=2500||S.astralTotal>0||cubeFace()===4;
 const voidCap=()=>{const w=Math.max(S.wave,S.maxWave);return(cubeFace()===4||cubeFace()===5)?100:Math.min(100,25+Math.floor(Math.max(0,w-2500)/60)+25*(S.realm||0))};
@@ -500,7 +501,15 @@ const tl=k=>S.tl[k]||0,al=k=>S.art[k]||0,oc=k=>(S.artOC&&S.artOC[k])||0;
 const artEff=(k,step)=>step*al(k)*(1+0.12*oc(k));
 const mu=k=>S.mutUp[k]||0;let mutBuffT=0,mutStacks=0;
 const mutBonus=()=>mutStacks>0?(0.10+0.02*mu('overdrive'))*mutStacks:0;
-const tRate=()=>(5+1.0*tl('rate'))*(1+sk('temporal')+aura('nova'))*docTemp()*(1+0.20*dimLv('echo'));
+const cpVal=k=>Math.max(0,Math.min(250,Math.floor((S.cpAlloc&&S.cpAlloc[k])||0)));
+const cpOffDmg=()=>1+0.015*cpVal('off');
+const cpOffFire=()=>1+0.0025*cpVal('off');
+const cpGoldMult=()=>1+0.02*cpVal('gold');
+const cpOffEff=()=>0.005*cpVal('gold');
+const cpLegMult=()=>1+0.015*cpVal('cube');
+const cpTempMult=()=>1+0.01*cpVal('cube');
+const cpDropMult=()=>1+0.005*cpVal('cube');
+const tRate=()=>(5+1.0*tl('rate'))*(1+sk('temporal')+aura('nova'))*docTemp()*(1+0.20*dimLv('echo'))*cpTempMult();
 const mileSum=list=>S.lv.reduce((a,l)=>a+list.reduce((b,[m,v])=>b+(l>=m?v:0),0),0);
 const dimLv=k=>(S.dimLaws&&S.dimLaws[k])||0;
 const docDmg=()=>S.doctrine==='artillerist'?1.75:1;
@@ -547,9 +556,9 @@ function minifyWorld(){
 }
 const codexBonus=()=>1+0.005*codexCount();
 const gauntletMult=()=>1+0.001*(S.gauntletBest||0);
-const dmgMult=()=>avatarDmgMult()*(faceMastery(0,0)?1.25:1)*(faceMastery(0,2)?2.0:1)*(1.15**(cubeUpg('res')*r30Faces()))*(1.10**(conqueredFaces()*(A.k.cubeResonance||0)))*(cubeFace()===2?0.10:1)*weekAnomaly().dmg*codexBonus()*docDmg()*singMight()*gauntletMult()*1.006**chalDone()*(1+.1*fs('rift'))*allFive()*astralDmg()*(1+aura('needle'))*(1+.1*tl('dmg'))*(1+artEff('adm',.25))*(1+.1*S.legacyTotal)*(1+mileSum([[100,.25],[2000,1],[5000,1.5]]))*(1+mutBonus());
-const goldMult=()=>avatarGoldMult()*weekAnomaly().gold*(1+sk('gold'))*(ch(4,9)?.25:1)*(S.farm&&sk('ksD')?2:1)*(1+A.s.gold+aura('orbit'))*(1+.1*tl('gold'))*(1+artEff('agd',.25))*(1+mileSum([[50,.2],[1000,.5]]));
-const fireMult=()=>weekAnomaly().fire*docFire()*(1+.02*tl('fire'))*(1+mileSum([[5000,.25]])+(S.lv[0]>=250?.25:0))*(1+A.s.fire+aura('spark'))*(1+(A.k.kinetic||0)*.001*Math.floor(S.lv.reduce((a,b)=>a+b,0)/1000))*(1+mutBonus());
+const dmgMult=()=>cpOffDmg()*avatarDmgMult()*(faceMastery(0,0)?1.25:1)*(faceMastery(0,2)?2.0:1)*(1.15**(cubeUpg('res')*r30Faces()))*(1.10**(conqueredFaces()*(A.k.cubeResonance||0)))*(cubeFace()===2?0.10:1)*weekAnomaly().dmg*codexBonus()*docDmg()*singMight()*gauntletMult()*1.006**chalDone()*(1+.1*fs('rift'))*allFive()*astralDmg()*(1+aura('needle'))*(1+.1*tl('dmg'))*(1+artEff('adm',.25))*(1+.1*S.legacyTotal)*(1+mileSum([[100,.25],[2000,1],[5000,1.5]]))*(1+mutBonus());
+const goldMult=()=>cpGoldMult()*avatarGoldMult()*weekAnomaly().gold*(1+sk('gold'))*(ch(4,9)?.25:1)*(S.farm&&sk('ksD')?2:1)*(1+A.s.gold+aura('orbit'))*(1+.1*tl('gold'))*(1+artEff('agd',.25))*(1+mileSum([[50,.2],[1000,.5]]));
+const fireMult=()=>cpOffFire()*weekAnomaly().fire*docFire()*(1+.02*tl('fire'))*(1+mileSum([[5000,.25]])+(S.lv[0]>=250?.25:0))*(1+A.s.fire+aura('spark'))*(1+(A.k.kinetic||0)*.001*Math.floor(S.lv.reduce((a,b)=>a+b,0)/1000))*(1+mutBonus());
 const typeBonus=()=>1.25+sk('color')+artEff('atype',.15)+A.s.type+aura('prism')+(faceMastery(1,0)?0.25:0);
 const ADJ={red:'yellow',yellow:'red',blue:'green',green:'blue'};
 const isChromaFace=()=>cubeFace()===1||cubeFace()===5;
@@ -610,7 +619,7 @@ function accrue(){
  const min=Math.min(Math.max(0,(now-S.last)/60000),Math.min(10080,(A.k.offline72?4320:Math.min(4320,CFG.offlineCapMin+A.s.offline))+720*rl('battery')));
  if(S.temporal>S.checked+1e-6){S.temporal=S.checked;say('Implausible Temporal gain discarded.')}
  const earned=min*tRate(),gain=research(earned);addTemporal(gain);S.last=now;
- const eff=Math.min(.9,Math.min(0.75,0.35+(A.s.offEff||0)+aura('wisp'))+.015*rl('battery')),res={res:earned-gain,temp:gain,surge:0,gold:0,shards:0,xp:0,min,eff};
+ const eff=Math.min(.95,Math.min(0.80,0.35+(A.s.offEff||0)+aura('wisp')+cpOffEff())+.015*rl('battery')),res={res:earned-gain,temp:gain,surge:0,gold:0,shards:0,xp:0,min,eff};
  const away=Math.max(0,min*60-simCredit);
  if(!S.surgeOn&&away>=10){res.surge=Math.min(surgeCap()-S.surgeBank,away*.1);S.surgeBank+=res.surge}
  if(away>=5)gapAcc+=away;simCredit=0;if(S.activeChal)gapAcc=0;
@@ -774,7 +783,9 @@ function overkillSkip(){
  const skipCap=Math.round(50*(1+0.15*rl('hyperCompress'))*landmarkBonus());
  let n=Math.min(skipCap,Math.floor(Math.log10(lastRatio)*(1+.1*rl('compress'))*landmarkBonus())+rl('hyperCompress'));
  if(A.k.comp2)n+=3;n+=2*dimLv('blitz');
- skip=Math.max(0,Math.min(Math.max(skip,Math.min(skipCap,n)),nextBossWave()-S.wave-1));
+ const want=Math.max(skip,Math.min(skipCap,n));
+ if(lastRatio>=1e6&&!S.activeChal){skip=want}
+ else{const buf=bossEvery()>=5?2:1;skip=Math.max(0,Math.min(want,nextBossWave()-S.wave-buf))}
 }
 // v15.1: expected-value payout for waves jumped by overkill; fractions carry over
 const skipCarry={};
@@ -790,6 +801,16 @@ function skipRewards(from,count){
   gold+=((n-em)*goldFor(hp)+em*goldFor(hp*2.5))*mult;kills+=n;mutants+=em;
   gold+=em/4*8*(1+.25*y)*goldFor(hp*2.5)*goldMult()*corr;
   if(w>=600&&!S.activeChal)for(let c=whole('core',em/2*Math.min(1,.5*(1+.15*rl('coreTier'))*corrCore()));c>0;c--)dropCore({x:400,y:200});
+  if(w%bossEvery()===0&&!S.activeChal){
+   const bCnt=1+(S.realm||0),tMult=((S.realm||0)>=1&&(cubeFace()===5?w%25===0:w%50===0))?2.5:1;
+   const bhp=hp*CFG.bossHp*(ch(8)?3:1)*tMult;
+   gold+=bCnt*goldFor(bhp)*goldMult()*corr*singBounty();
+   S.growth+=Math.round(bCnt*corrDrop()*surge()*singBounty());
+   S.petCubes+=Math.round(bCnt*surge()*singBounty());
+   if(sk('ksD'))S.legacyPending+=bCnt;
+   if(w>=CFG.legacyFrom){S.legacyPending+=bCnt*Math.ceil((1+(w-CFG.legacyFrom)/20)*(1+artEff('alg',.15))*(1+sk('legacy'))*(1+A.s.legacy+aura('leech')+.5*aura('arc'))*corrLegacy()*singEcho()*docLeg()*(1+0.25*dimLv('bounty'))*weekAnomaly().leg*cpLegMult())}
+   if(w>=600)for(let bc=whole('bossCore',bCnt*0.35*(1+.15*rl('coreTier'))*corrCore()*singBounty());bc>0;bc--)dropCore({x:400,y:200});
+  }
  }
  if(Number.isFinite(gold)&&gold>0){S.gold=fin300(S.gold+gold);stat('gold',gold)}
  stat('kills',whole('kills',kills));
@@ -897,7 +918,7 @@ function hit(c,d,i){
  if(c.boss){if(hypercubeOpen())cubeObj().essence=(cubeObj().essence||0)+(1+S.realm)*(c.titan?5:1)*(1+0.25*cubeUpg('av'))*(1+0.25*(A.k.helixCatalyst||0));shakeT=.15;pulseT=.5;S.bossesKilled++;bossFails=0;bossDrop();if(A.k.collapse&&over>=1){const nextBoss=nextBossWave();skip=Math.max(0,Math.min(1+Math.floor(Math.log10(over))+2*dimLv('blitz'),nextBoss-S.wave-1))}
   if(!S.activeChal&&sk('ksD'))S.legacyPending++;
   if(c.titan&&!S.activeChal){const tr=(1+Math.floor((S.realm||0)/3))*(cubeFace()===5?2:1);S.titanRelics=(S.titanRelics||0)+tr;S.titansKilled=(S.titansKilled||0)+1;floatText(c.x,c.y-46,`+${tr} Titan Relic`,'#f59e0b');say(`⚔ Titan Defeated! +${tr} Titan Relic${tr>1?'s':''}.`)}
-  if(!S.activeChal&&S.wave>=CFG.legacyFrom){const n=Math.ceil((1+(S.wave-CFG.legacyFrom)/20)*(1+artEff('alg',.15))*(1+sk('legacy'))*(1+A.s.legacy+aura('leech')+.5*aura('arc'))*corrLegacy()*singEcho()*docLeg()*(1+0.25*dimLv('bounty'))*weekAnomaly().leg);S.legacyPending+=n;floatText(c.x,c.y-30,'+Legacy','#c084fc');say('+'+n+' pending Legacy Cubes (paid on Time Warp)')}
+  if(!S.activeChal&&S.wave>=CFG.legacyFrom){const n=Math.ceil((1+(S.wave-CFG.legacyFrom)/20)*(1+artEff('alg',.15))*(1+sk('legacy'))*(1+A.s.legacy+aura('leech')+.5*aura('arc'))*corrLegacy()*singEcho()*docLeg()*(1+0.25*dimLv('bounty'))*weekAnomaly().leg*cpLegMult());S.legacyPending+=n;floatText(c.x,c.y-30,'+Legacy','#c084fc');say('+'+n+' pending Legacy Cubes (paid on Time Warp)')}
   if(S.wave>=600&&!S.activeChal&&Math.random()<.35*(1+.15*rl('coreTier'))*corrCore()*singBounty())dropCore(c);
   if(ct()>S.corrMax&&S.wave>=2500){const prevM=S.corrMax,step=1+Math.min(2,Math.floor(lastRatio/100));S.corrMax=Math.min(voidCap(),Math.max(ct(),S.corrMax+step));if(S.corr===prevM)S.corr=S.corrMax;say(`Void Corruption ${S.corrMax}/${voidCap()} cleared!`)}}
 }
@@ -1547,8 +1568,9 @@ function rebuild(){
  S.eq=S.eq.map((e,i)=>e.slice(0,slotsFor(i)));
 }
 const totalRank=()=>Object.values(S.petRank).reduce((a,b)=>a+b,0);
-const astralDmg=()=>(1+A.s.dmg)*1.1**(A.k.great||0)*(1+.0015*(A.k.soul||0)*totalRank());
-const dropMult=()=>weekAnomaly().drop*(1+.03*fs('rift'))*(1+A.s.drop+aura('arc'))*(A.k.compress?1.5:1);
+const astralOverflow=()=>S.astralCubes>0?(1+0.05*(S.astralCubes**0.65)):1;
+const astralDmg=()=>(1+A.s.dmg)*1.1**(A.k.great||0)*(1+.0015*(A.k.soul||0)*totalRank())*astralOverflow();
+const dropMult=()=>cpDropMult()*weekAnomaly().drop*(1+.03*fs('rift'))*(1+A.s.drop+aura('arc'))*(A.k.compress?1.5:1);
 const startWave=()=>1+50*(A.k.vanguard||0)+100*dimLv('vanguard');
 const momentumWave=()=>Math.max(startWave(),Math.floor(0.15*((S.faceBestWave&&S.faceBestWave[cubeFace()])||1)));
 const warpAt=()=>Math.max(CFG.legacyFrom+1,startWave()+10);
@@ -1571,7 +1593,7 @@ function sinkStep(on){
    let added=false;while(idle.length&&S.petFrontier.length<fSlots()){S.petFrontier.push(idle.shift());added=true}if(added)fReset()}}
  if(on('autotemp')&&S.maxWave>=150)for(let k=0;k<500;k++){const u=CFG.temporal.filter(u=>!(u.max&&tl(u.k)>=u.max)).sort((a,b)=>tCost(a)-tCost(b))[0];if(!u||S.temporal<tCost(u))break;S.temporal-=tCost(u);S.checked=S.temporal;S.tl[u.k]=tl(u.k)+1}
  if(on('autogrowth')&&S.maxWave>=5)for(let k=0;k<2000;k++){let c=Infinity,buy=null;
-  if(!ch(7))order.forEach(i=>{if(allowed(i)&&gCost(i)<c){c=gCost(i);buy=()=>S.gl[i]++}});
+  if(!ch(7))order.forEach(i=>{if(gCost(i)<c){c=gCost(i);buy=()=>S.gl[i]++}});
   if(S.maxWave>=400)MUTUP.forEach(u=>{if(mu(u[0])<u[5]&&mutCost(u)<c){c=mutCost(u);buy=()=>S.mutUp[u[0]]=mu(u[0])+1}});
   if(!buy||S.growth<c)break;S.growth-=c;buy()}
  if(on('autocore')&&coreNew&&coreT>=60){coreNew=false;coreT=0;fuseAll();S.activePreset===null?autoSocket():socketRule(S.activePreset)}
@@ -2219,7 +2241,7 @@ Single-target: ${fmt(single)} ${click?'per click (average)':'DPS'}
 Est. AoE/multi-hit: ${fmt(single*(baseHits+modExtra))} ${click?'per click':'DPS'}
 Modifiers: ${eq.map(k=>CFG.mods.find(m=>m.k===k).n).join(', ')||'none'}
 Affinity (+40% mod power): ${w.aff.map(k=>CFG.mods.find(m=>m.k===k).n).join(', ')}
-Recurring: x1.2 dmg every 10 Lv · x2 every 25 Lv · x3.5 every 100 Lv · x1.5 Mastery every 500 Lv (3000+)
+Recurring: x1.2 dmg every 10 Lv · x2 every 25 Lv · x3.5 every 100 Lv · x1.5 Mastery every 250 Lv (1000+)
 Next recurring boost: ${nextBoost(S.lv[i])}
 Next one-time milestone: ${nx?`Lv ${nx[0]} (${i===0&&nx[0]===25?'+5% crit chance':i===0&&nx[0]===250?'+25% global fire rate':nx[1]})`:'all reached'}`;
 }
@@ -2386,7 +2408,7 @@ btn(()=>'Buy All (Max)',()=>S.lv.some((l,i)=>allowed(i)&&S.gold>=costN(i,1)),max
 const growthSec=drawer('growth','Growth upgrades (kept on warp)',()=>[readyPill(order.filter(i=>!ch(7)&&S.growth>=gCostN(i,gNeed(i))).length,S.growth,'Growth'),autoLive('autogrowth')],()=>S.maxWave>=5);
 const gNeed=i=>S.growthMode==='n10'?10-(S.gl[i]%10):1;
 btn(()=>`Growth buy mode: ${S.growthMode==='n10'?'Next ★10':'+1'} (click to toggle)`,()=>true,()=>{S.growthMode=S.growthMode==='n10'?'1':'n10'});
-btn(()=>'Buy All (Cheapest)',()=>!ch(7)&&order.some(i=>allowed(i)&&S.growth>=gCost(i)),()=>{for(let k=0;k<20000;k++){let best=-1,c=Infinity;order.forEach(i=>{if(allowed(i)&&gCost(i)<c){c=gCost(i);best=i}});if(best<0||S.growth<c)break;S.growth-=c;S.gl[best]++}});
+btn(()=>'Buy All (Cheapest)',()=>!ch(7)&&order.some(i=>S.growth>=gCost(i)),()=>{for(let k=0;k<20000;k++){let best=-1,c=Infinity;order.forEach(i=>{if(gCost(i)<c){c=gCost(i);best=i}});if(best<0||S.growth<c)break;S.growth-=c;S.gl[best]++}});
 {const g2=el('div',growthSec,'grid2');box=g2;order.forEach(i=>tipWrap(btn(()=>{const n=gNeed(i),m=growthMult(S.gl[i]).toFixed(2);return `${CFG.weapons[i].n.split(' ')[0]} ★${S.gl[i]}\n${m}× · ${fmt(gCostN(i,n))} G`},()=>!ch(7)&&S.growth>=gCostN(i,gNeed(i)),()=>{const n=gNeed(i);S.growth-=gCostN(i,n);S.gl[i]+=n}),
  ()=>`${CFG.weapons[i].n} Growth: ${pct(growthMult(S.gl[i]))}\nNext: ${pct(growthMult(S.gl[i]+1))}`));box=growthSec}
 
@@ -2566,8 +2588,9 @@ const TREE=[];BR.forEach((br,b)=>{let mi=0,ni=0;for(let k=0;k<25;k++){const e=k=
   text:`${br[0]} node ${k+1}: ${k===24?'KEYSTONE: '+br[4][1]:e[0]==='timer'?'+'+e[1]+LABEL.timer:'+'+Math.round(e[1]*100)+'% '+LABEL[e[0]]}`})}});
 const maxRank=n=>n.k===24?1:10,nodeCost=n=>n.k===24?10:1;
 const rk=i=>{const n=TREE[i];return n?Math.min(S.chalNodes[i]||0,maxRank(n)):0};
-const spent=()=>Object.keys(S.chalNodes).reduce((a,i)=>a+rk(+i)*(TREE[i]?nodeCost(TREE[i]):0),0);
-function skills(){SK={};if(chalDone()-spent()<0)S.chalNodes={}; // legacy saves that cost more under the new keystone price get a free respec
+const cpAllocSpent=()=>cpVal('off')+cpVal('gold')+cpVal('cube');
+const spent=()=>Object.keys(S.chalNodes).reduce((a,i)=>a+rk(+i)*(TREE[i]?nodeCost(TREE[i]):0),0)+cpAllocSpent();
+function skills(){SK={};if(chalDone()-spent()<0){S.chalNodes={};S.cpAlloc={off:0,gold:0,cube:0}} // legacy saves that cost more get a free respec
  Object.keys(S.chalNodes).forEach(i=>{const n=TREE[i];if(n)SK[n.key]=(SK[n.key]||0)+n.v*rk(+i)*(n.k===24?1:matrixMult())});
  const prevF=S.petFrontier.length;
  const busy=busyExpPets();
@@ -2583,7 +2606,46 @@ gate(panel.chal,300,p=>{
  box=runs;el('div',runs,'pet-stats','Challenges are continuous 125-tier endurance climbs: clearing a tier wave target auto-advances to the next tier with no reset, and each cleared tier gives 1 CP. Future attempts resume at the highest wave you reached in that challenge.');
  CHALS.forEach(([n,rule,t],c)=>{const w=300+c*100;tipWrap(armBtn('chal'+c,()=>S.maxWave<w?`${n}: ${lockText(w)}`:`${n} (${rule}) · ${S.chalProgress[c]}/125${S.chalProgress[c]<125?` · next target: clear wave ${chalTarget(c,S.chalProgress[c])}`:' · MASTERED'}`,()=>S.maxWave>=w&&!S.activeChal&&S.chalProgress[c]<125,()=>startChal(c),`⚠️ Click again to confirm... (start ${n} at wave ${Math.max(1,S.chalBestWave[c]||1)}; your run returns on exit)`),()=>`${n} (${rule}): Continuous 125-tier endurance climb. Each cleared tier grants +1 CP and +0.6% permanent multiplicative Global Damage. Re-entering resumes at Wave ${Math.max(1,S.chalBestWave[c]||1)}.`)});
  box=tree;
- btn(()=>S.activeChal?`CP available: ${cp()} · Respec locked (exit active Challenge first)`:Object.keys(S.chalNodes).length===0?`CP available: ${cp()} · Respec (no CP spent yet)`:`CP available: ${cp()} · Respec (free)`,()=>!S.activeChal&&Object.keys(S.chalNodes).length>0,()=>{S.chalNodes={};skills()});
+ btn(()=>S.activeChal?`CP available: ${cp()} · Respec locked (exit active Challenge first)`:(Object.keys(S.chalNodes).length===0&&cpAllocSpent()===0)?`CP available: ${cp()} · Respec (no CP spent yet)`:`CP available: ${cp()} · Respec Tree & Sliders (free)`,()=>!S.activeChal&&(Object.keys(S.chalNodes).length>0||cpAllocSpent()>0),()=>{S.chalNodes={};S.cpAlloc={off:0,gold:0,cube:0};skills()});
+ {
+  const cpBox=el('div',tree,'card');cpBox.style.margin='6px 0';
+  const cpHdr=el('div',cpBox,'inline');cpHdr.style.justifyContent='space-between';
+  const cpTitle=el('b',cpHdr,'','Endgame CP Mastery Sliders (0–250 CP Pool)');
+  const splitBtn=el('button',cpHdr,'','Split Evenly');splitBtn.style.width='auto';
+  const zeroBtn=el('button',cpHdr,'','Reset Sliders');zeroBtn.style.width='auto';
+  const setAlloc=(k,val)=>{if(!S.cpAlloc)S.cpAlloc={off:0,gold:0,cube:0};const others=cpAllocSpent()-cpVal(k);const maxForK=Math.max(0,Math.min(250-others,cpVal(k)+cp()));S.cpAlloc[k]=Math.max(0,Math.min(maxForK,Math.floor(val)));save();ui()};
+  splitBtn.onclick=()=>{if(!S.cpAlloc)S.cpAlloc={off:0,gold:0,cube:0};const pool=Math.min(250,cpAllocSpent()+cp());const each=Math.floor(pool/3);S.cpAlloc={off:each+(pool%3),gold:each,cube:each};save();ui()};
+  zeroBtn.onclick=()=>{S.cpAlloc={off:0,gold:0,cube:0};save();ui()};
+  const SLIDERS=[
+   ['off','⚔️ Offense','#f87171',v=>`+${(v*1.5).toFixed(1)}% Global Dmg, +${(v*0.25).toFixed(2)}% Fire Rate`],
+   ['gold','🪙 Gold','#fbbf24',v=>`+${(v*2.0).toFixed(1)}% Global Gold, +${(v*0.5).toFixed(1)}% Offline Eff`],
+   ['cube','🧊 Cube Gain','#38bdf8',v=>`+${(v*1.5).toFixed(1)}% Legacy, +${(v*1.0).toFixed(1)}% Temporal, +${(v*0.5).toFixed(1)}% Drops`]
+  ];
+  const sRows=SLIDERS.map(([skKey,sName,sCol,sDesc])=>{
+   const row=el('div',cpBox,'inline');row.style.cssText='display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap';
+   const lbl=el('span',row,'');lbl.style.cssText=`min-width:118px;font-weight:700;color:${sCol};font-size:12px`;
+   const rng=el('input',row);rng.type='range';rng.min='0';rng.max='250';rng.step='1';rng.style.cssText='flex:1;min-width:110px;accent-color:'+sCol;
+   rng.oninput=()=>setAlloc(skKey,+rng.value);
+   const bM10=el('button',row,'','-10');bM10.style.cssText='width:auto;padding:2px 6px;font-size:11px';bM10.onclick=()=>setAlloc(skKey,cpVal(skKey)-10);
+   const bP10=el('button',row,'','+10');bP10.style.cssText='width:auto;padding:2px 6px;font-size:11px';bP10.onclick=()=>setAlloc(skKey,cpVal(skKey)+10);
+   const bMax=el('button',row,'','Max');bMax.style.cssText='width:auto;padding:2px 6px;font-size:11px';bMax.onclick=()=>setAlloc(skKey,250);
+   const eff=el('span',row,'pet-stats');eff.style.minWidth='210px';
+   return {skKey,sName,sDesc,lbl,rng,bM10,bP10,bMax,eff};
+  });
+  live.push(()=>{
+   const used=cpAllocSpent(),avail=cp();
+   cpTitle.textContent=`Endgame CP Mastery Sliders (${used}/250 CP allocated · ${avail} CP unspent)`;
+   splitBtn.disabled=avail===0&&used===0;
+   zeroBtn.disabled=used===0;
+   sRows.forEach(o=>{
+    const v=cpVal(o.skKey),maxForK=Math.max(0,Math.min(250-(used-v),v+avail));
+    o.lbl.textContent=`${o.sName}: ${v} CP`;
+    if(+o.rng.value!==v)o.rng.value=String(v);
+    o.bM10.disabled=v<=0;o.bP10.disabled=v>=maxForK;o.bMax.disabled=v>=maxForK;
+    o.eff.textContent=o.sDesc(v);
+   });
+  });
+ }
  const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.id='tree';svg.setAttribute('viewBox','-300 -300 600 600');tree.append(svg);
  // v15.2a: pan & zoom (viewBox based; >5px drag threshold so a drag never buys a node)
  const VB0=600,ZMIN=.6,ZMAX=3.2;let vb={x:-300,y:-300,w:VB0},tDrag=false,drag=null;
@@ -2845,7 +2907,7 @@ live.push(()=>{const t=S.stats,h=(t.play||0)/3600;rec.textContent=[['Play time',
 const sum=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h.toString(36)};
 const exportStr=()=>{const b=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const meta=`W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,16).replace('T','_')}`;return `CR1:${sum(b)}:${b}:${meta}`};
 function importStr(x){try{const [tag,h,b]=x.trim().split(':');if(tag!=='CR1'||sum(b)!==h)throw 0;const d=decodeURIComponent(escape(atob(b))),o=JSON.parse(d);if(!Array.isArray(o.lv))throw 0;localStorage.setItem(KEY,JSON.stringify(mergeSave(fresh(),o)));noSave=true;location.reload()}catch(e){say('Import failed: invalid or damaged save string.')}}
-function downloadSave(){const a=el('a');a.href=URL.createObjectURL(new Blob([exportStr()],{type:'text/plain'}));a.download=`cube-rift-v21.6-W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}
+function downloadSave(){const a=el('a');a.href=URL.createObjectURL(new Blob([exportStr()],{type:'text/plain'}));a.download=`cube-rift-v21.7-W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}
 const CODEX=(()=>{
  const list=[];
  for(let i=1;i<=40;i++)list.push([`Wave ${i*125}`,()=>S.maxWave>=i*125]);
@@ -2887,7 +2949,7 @@ ${CFG.mods.map(m=>`• ${m.n}: ${m.desc}`).join('\n')}`,`Combining modifiers (li
 • Pet Ascension (A★): Pets at Rank ★100 (+50 per Ascension) can Ascend for a permanent 1.5× multiplicative boost to Arena DPS, Frontier DPS, and Pet Auras.
 • Idle Squad Expeditions: Dispatch up to 3 benched pets on 2h, 8h, or 24h runs for Pet Cubes and Frontier Shards (or recall early after 10% elapsed for prorated cubes and 75% prorated shards).`,`Pet level milestones (Lv 10/25/50/100+) boost all pets and trigger Full Squad (5+) and Full Menagerie (12) global weapon multipliers.`],
 [300,'Challenges & Skill Tree',`• 10 Endurance Challenges: Each is a continuous 125-tier climb under one restriction. Clearing a tier target auto-advances with no reset, your normal run restores on exit, and re-entering resumes at your best wave.
-• Challenge Points (CP): Each cleared tier awards 1 CP (1,250 total) to spend in the 4-branch radial Skill Tree.`,`Spend CP in the Skill Tree. Each cleared tier also grants +0.6% permanent multiplicative damage.`],
+• Challenge Points (CP): Each cleared tier awards 1 CP (1,250 total): 1,000 CP maxes the 4-branch radial Skill Tree, and up to 250 extra CP can be tuned across the Endgame CP Mastery Sliders (Offense, Gold, and Cube Gain).`,`Spend CP in the Skill Tree. Each cleared tier also grants +0.6% permanent multiplicative damage.`],
 [400,'Rare Mutants',`• Mutant Cubes (3.5% base spawn chance, 2.5× HP):
   • Gilded: 8× Gold + Growth Cubes.
   • Prismatic: Shockwave dealing 35% max HP to all cubes + 2 Pet Cubes.
@@ -2903,7 +2965,7 @@ ${CFG.mods.map(m=>`• ${m.n}: ${m.desc}`).join('\n')}`,`Combining modifiers (li
 • 5,500-Star Cosmos: Spend Astral Cubes across 3,000 Core stars, 500 Void Nebula stars, and 2,000 Circular DNA Double-Helix & Tentacle stars (unlocked via Cartography research).`,`The deepest long-term multiplier. Ring 1 and outer Nebula/Helix keystones unlock full hands-off automation.`],
 [2500,'Void Corruption',`• Corruption Tiers (0–100): Capped at Tier 25 at Wave 2,500, rising by +1 tier per 60 waves and +25 tiers per Realm up to Tier 100 (starts at a Tier 50 floor on Cube Faces 5 & 6).
 • Scaling & Unlocks: Each tier scales cube HP by 1.12× (shielded cubes 1.02× more), Gold by 1.10×, Legacy by 1.05×, Growth drops by +8%, Core drop chance by +3%, and adds +1 minimum Core tier every 20 Corruption tiers. Defeat a W2500+ boss at your best cleared tier + 1 to unlock the next tier.`,`Higher Corruption tiers dramatically multiply loot velocity and higher-tier Rift Core drops once your DPS outscales the wave curve.`],
-[3000,'Weapon Mastery',`• Automatic Mastery: Unlocks Rank 1 at weapon Lv 3,000, gaining +1 rank every 500 levels. Each rank multiplies that weapon's damage by 1.5× and upgrades its unique perk:
+[1000,'Weapon Mastery',`• Automatic Mastery: Unlocks Rank 1 at weapon Lv 1,000, gaining +1 rank every 250 levels. Each rank multiplies that weapon's damage by 1.5× and upgrades its unique perk:
 ${PERKS.map((p,i)=>`• ${CFG.weapons[i].n} (maxed): ${p(99)}`).join('\n')}`,`It keeps gold levels valuable late game.`],
 [5000,'Dimension Shift & Doctrines',`• Dimension Shift: Requires Realm R2+ and Wave 5,000+ (+1,500 waves per Dimension). Advances Dim D -> D+1 and awards Dimension Shards for Reality Law Tweaks (+100 starting wave/lv, +2 overkill skip/lv, +20% Temporal/lv, +25% Legacy/lv).
 • Doctrines (free swap): Artillerist (1.75× Weapon Dmg, 1.25× Fire Rate), Beastmaster (2.25× Pet Dmg, +25% Auras), and Chronomancer (1.50× Temporal, 1.35× Legacy).`,`Lateral speed and build specialization for deep Realm pushes.`],
@@ -2974,7 +3036,7 @@ btn(()=>`Active Save Slot: ${activeSlot==='1'?'1 (Main)':'2 (Pacing Test)'} (cli
 btn(()=>'Copy export string',()=>true,()=>{const x=exportStr();S.lastBackup=Date.now();navigator.clipboard?.writeText(x).then(()=>say('Save copied.'),()=>prompt('Copy your save:',x))});
 btn(()=>'Copy Discord Feedback Report',()=>true,()=>{const pm=Math.floor((S.stats.play||0)/60),
  sp=SPLITS.filter(w=>S.splits[w]!==undefined).map(w=>{const v=S.splits[w];if(v<0)return `W${w} cleared`;const q=Math.floor(v/60);return `W${w} ${Math.floor(q/60)}h ${q%60}m`}).join(', ')||'none yet',
- x=`v21.6 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${S.maxWave} · CP: ${chalDone()}/1250 · Splits: ${sp}\n${exportStr()}`;
+ x=`v21.7 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${S.maxWave} · CP: ${chalDone()}/1250 · Splits: ${sp}\n${exportStr()}`;
  if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>say('Copied Discord feedback report.'),()=>prompt('Copy your report:',x));else prompt('Copy your report:',x)});
 btn(()=>'Download .txt',()=>true,downloadSave);
 btn(()=>'Import save',()=>true,()=>{const x=prompt('Paste a CR1: save string');if(x)importStr(x)});
@@ -2982,8 +3044,14 @@ btn(()=>'Copy Build Loadout Code (CRB1:)',()=>true,()=>{const x=exportBuild();na
 btn(()=>'Import Build Loadout Code (CRB1:)',()=>true,()=>{const x=prompt('Paste a CRB1: build code');if(x)importBuild(x)});
 armBtn('erase',()=>'Erase save',()=>true,()=>{S=fresh();rebuild();skills();spawn();fReset()},'⚠️ Click again to confirm... (erases ALL progress)');
 
-head('Changelog (v21.6)',panel.stats,false);
-{const cl=el('div',box,'pet-stats',`v21.6
+head('Changelog (v21.7)',panel.stats,false);
+{const cl=el('div',box,'pet-stats',`v21.7
+• Realm R0 -> R1 Pacing Overhaul: Tuned post-W2,000 HP growth (1.0130 -> 1.0112, placing 1.00e100 HP at ~Wave 14,800), unlocked Weapon Mastery starting at Lv 1,000 (+1 rank every 250 levels), added Astral Cube Overflow scaling (+5% × Astral^0.65 damage) so banked Astral Cubes drive endgame pushes, and lowered Research Tier II (RES2) costs (1,500–3,000 T base) so Hypercube Cartography is reachable.
+• Hybrid Overkill Wave & Boss Skipping: Preserves a 2-wave normal cube buffer before bosses at moderate overkill (< 1,000,000×) while skipping straight past trivial bosses at >= 1,000,000× overkill with full boss Gold, Growth, Pet Cube, Legacy, and Rift Core payouts.
+• Endgame CP Mastery Sliders (0–250 CP Pool): Added interactive Offense, Gold, and Cube Gain allocation sliders (plus -10 / +10 / Max / Split Evenly controls) in Challenges -> Skill Tree to spend the 250 extra CP beyond the 1,000 CP Skill Tree cap.
+• Universal Growth Purchases: Removed weapon-restriction locks from Buy All (Cheapest) and Auto-Growth so Growth upgrades work across all 7 weapons during Minimalist and Iron Fist (only disabled in Frugal).
+
+v21.6
 • Canvas Aspect Fix: #c no longer stretches (fixed 800:500 ratio with proportional width clamp); Auto resolution now uses native device pixel ratio (up to 2x) for crisp rendering.
 
 v21.5
@@ -3180,7 +3248,7 @@ function ui(){
   return ['🎯 Push -> '+fmt(realmGate())+' HP (Minify)',null];
  };
  const [gTxt,gAct]=nextGoal();window.__goalAct=gAct;
- const hud=`<span class="hpill accent">v21.5</span><span class="hpill goal" onclick="if(window.__goalAct)window.__goalAct()" title="Your highest-value next milestone (click to jump)">${gTxt}</span>${(S.dim||0)>0||canDimShift()?`<span class="hpill" data-htip="dim" style="color:${canDimShift()?'#fde047':'#e879f9'};border-color:${canDimShift()?'#fde047':'#e879f9'}">Dim D${S.dim||0}${canDimShift()?' ★':''}</span>`:''}${(S.dimShards||0)>0||(S.dim||0)>0?`<span class="hpill" data-htip="ds" style="color:#e879f9">DS ${fmt(S.dimShards||0)}</span>`:''}${S.maxWave>=2000||(S.realm||0)>0||S.astralTotal>0||canMinify()?`<span class="hpill" data-htip="realm" style="color:${canMinify()?'#fde047':'#38bdf8'};border-color:${canMinify()?'#fde047':'#38bdf8'}">Realm R${S.realm||0}${canMinify()?' ★':''}</span>`:''}${(S.singularity||0)>0||(S.realm||0)>0?`<span class="hpill" data-htip="sing" style="color:#f472b6">Singularity ${fmt(S.singularity||0)}</span>`:''}${(S.titanRelics||0)>0||(S.titansKilled||0)>0?`<span class="hpill gold" data-htip="relic">Relics ${fmt(S.titanRelics||0)}</span>`:''}${S.surgeBank>0?`<span class="hpill accent" data-htip="surge">⚡ ${mmss(S.surgeBank)}${S.surgeOn?' 2×':''}</span>`:''}${ct()?`<span class="hpill legacy" data-htip="void">Void ${ct()}</span>`:''}<span class="hpill">Wave ${S.wave}${S.farm?' (farm)':''}</span><span class="hpill gold">Gold ${fmt(S.gold)}</span>${S.maxWave>=5?`<span class="hpill growth" data-htip="growth">Growth ${fmt(S.growth)}</span>`:''}<span class="hpill legacy" data-htip="legacy">Legacy ${fmt(S.legacy)} (+${fmt(S.legacyPending)})</span>${S.maxWave>=200?`<span class="hpill pet" data-htip="shards">Shards ${fmt(Math.floor(S.shards))}</span>`:''}<span class="hpill pet pet-cnt" data-htip="pet">Pet ${fmt(S.petCubes)}</span>${S.maxWave>=300?`<span class="hpill" data-htip="cp">CP ${cp()}/${chalDone()}</span>`:''}${S.maxWave>=2000?`<span class="hpill" data-htip="astral">Astral ${S.astralCubes}</span>`:''}<span class="hpill accent" data-htip="temp">Temporal ${tDisp} (${tRate().toFixed(1)}/m)</span>`;
+ const hud=`<span class="hpill accent">v21.7</span><span class="hpill goal" onclick="if(window.__goalAct)window.__goalAct()" title="Your highest-value next milestone (click to jump)">${gTxt}</span>${(S.dim||0)>0||canDimShift()?`<span class="hpill" data-htip="dim" style="color:${canDimShift()?'#fde047':'#e879f9'};border-color:${canDimShift()?'#fde047':'#e879f9'}">Dim D${S.dim||0}${canDimShift()?' ★':''}</span>`:''}${(S.dimShards||0)>0||(S.dim||0)>0?`<span class="hpill" data-htip="ds" style="color:#e879f9">DS ${fmt(S.dimShards||0)}</span>`:''}${S.maxWave>=2000||(S.realm||0)>0||S.astralTotal>0||canMinify()?`<span class="hpill" data-htip="realm" style="color:${canMinify()?'#fde047':'#38bdf8'};border-color:${canMinify()?'#fde047':'#38bdf8'}">Realm R${S.realm||0}${canMinify()?' ★':''}</span>`:''}${(S.singularity||0)>0||(S.realm||0)>0?`<span class="hpill" data-htip="sing" style="color:#f472b6">Singularity ${fmt(S.singularity||0)}</span>`:''}${(S.titanRelics||0)>0||(S.titansKilled||0)>0?`<span class="hpill gold" data-htip="relic">Relics ${fmt(S.titanRelics||0)}</span>`:''}${S.surgeBank>0?`<span class="hpill accent" data-htip="surge">⚡ ${mmss(S.surgeBank)}${S.surgeOn?' 2×':''}</span>`:''}${ct()?`<span class="hpill legacy" data-htip="void">Void ${ct()}</span>`:''}<span class="hpill">Wave ${S.wave}${S.farm?' (farm)':''}</span><span class="hpill gold">Gold ${fmt(S.gold)}</span>${S.maxWave>=5?`<span class="hpill growth" data-htip="growth">Growth ${fmt(S.growth)}</span>`:''}<span class="hpill legacy" data-htip="legacy">Legacy ${fmt(S.legacy)} (+${fmt(S.legacyPending)})</span>${S.maxWave>=200?`<span class="hpill pet" data-htip="shards">Shards ${fmt(Math.floor(S.shards))}</span>`:''}<span class="hpill pet pet-cnt" data-htip="pet">Pet ${fmt(S.petCubes)}</span>${S.maxWave>=300?`<span class="hpill" data-htip="cp">CP ${cp()}/${chalDone()}</span>`:''}${S.maxWave>=2000?`<span class="hpill" data-htip="astral">Astral ${S.astralCubes}</span>`:''}<span class="hpill accent" data-htip="temp">Temporal ${tDisp} (${tRate().toFixed(1)}/m)</span>`;
  if(hud!==lastHud)$('hud').innerHTML=lastHud=hud;
  tabBtns.forEach(o=>{o.b.hidden=(o.k==='pets'||o.k==='chal')&&S.maxWave<o.w;o.b.classList.toggle('on',v===o.k);o.b.classList.toggle('lock',S.maxWave<o.w);o.b.classList.toggle('new',S.maxWave>=o.w&&!S.seen[o.k]);panel[o.k].hidden=v!==o.k});
  const lane=v==='pets'&&open&&S.maxWave<200;
