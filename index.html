@@ -812,6 +812,8 @@ function skipRewards(from,count){
    if(sk('ksD'))S.legacyPending+=bCnt;
    if(w>=CFG.legacyFrom){S.legacyPending+=bCnt*Math.ceil((1+(w-CFG.legacyFrom)/20)*(1+artEff('alg',.15))*(1+sk('legacy'))*(1+A.s.legacy+aura('leech')+.5*aura('arc'))*corrLegacy()*singEcho()*docLeg()*(1+0.25*dimLv('bounty'))*weekAnomaly().leg*cpLegMult())}
    if(w>=600)for(let bc=whole('bossCore',bCnt*0.35*(1+.15*rl('coreTier'))*corrCore()*singBounty());bc>0;bc--)dropCore({x:400,y:200});
+   stat('bosses',bCnt);
+   if(tMult>1){const tr=bCnt*(1+Math.floor((S.realm||0)/3))*(cubeFace()===5?2:1);S.titanRelics=(S.titanRelics||0)+tr;S.titansKilled=(S.titansKilled||0)+bCnt}
   }
  }
  if(Number.isFinite(gold)&&gold>0){S.gold=fin300(S.gold+gold);stat('gold',gold)}
@@ -3074,6 +3076,7 @@ armBtn('erase',()=>'Erase save',()=>true,()=>{S=fresh();rebuild();skills();spawn
 
 head('Changelog (v21.9)',panel.stats,false);
 {const cl=el('div',box,'pet-stats',`v21.9
+• Overkill Titan Skip Rewards: Skipped Titan boss waves (W50+ in Realm R1+, W25+ on Face 6) now award full Titan Relics, titansKilled, and bosses credit.
 • Guide Unlock Fixes: Fixed World Minification & Titans remaining locked after reaching Realm R1+ (now unlocks at R1+, Singularity > 0, or HP >= 1.00e100) and gated Layer 4: The Hypercube strictly to Realm R30+ so R1 Cube Shards do not unlock it prematurely.
 • Display, Scaling & Power-Save Pill/Chip Redesign: Replaced the 14 stacked full-width settings buttons in Stats & Settings with clean, grouped pill/chip rows (Theme, Resolution, Frame Rate, UI Scale, Notation, Particles, Screensaver, and Toggles).
 
