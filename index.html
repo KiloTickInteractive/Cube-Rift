@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v23.11</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v23.16</title>
 <style>
 body{margin:0;background:#10131c;color:#e8ecf5;font:14px system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px;padding:10px}
 #left{flex:2 1 460px}#side{order:-1;flex:1 1 300px;max-height:96vh;overflow:auto}
@@ -211,7 +211,7 @@ body.view-pets #c{max-height:33dvh!important;min-height:175px!important;width:mi
 <div id="splash">
   <canvas id="splashCv" width="140" height="140"></canvas>
   <h1>CUBE RIFT</h1>
-  <div class="sp-ver">VERSION v23.11</div>
+  <div class="sp-ver">VERSION v23.16</div>
   <div id="splashBarWrap"><div id="splashBar"></div></div>
   <div id="splashStatus">18% · Loading Save & Theme...</div>
   <button id="splashEnter" disabled>Enter Cube Rift</button>
@@ -266,7 +266,7 @@ body.view-pets #c{max-height:33dvh!important;min-height:175px!important;width:mi
 <div id="side"></div><div id="guideModal" hidden></div>
 <div id="saver" hidden style="position:fixed;inset:0;z-index:20;background:#03050a;color:#94a3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;user-select:none;cursor:pointer">
 <div id="saverBox" style="border:1px solid #1e293b;background:#090d16;border-radius:12px;padding:18px 24px;min-width:290px;max-width:90vw;text-align:center;box-shadow:0 0 40px rgba(56,189,248,0.08)">
-<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v23.11 · POWER-SAVE SCREENSAVER</div>
+<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v23.16 · POWER-SAVE SCREENSAVER</div>
 <div id="saverLive" style="font-size:13px;line-height:1.7;color:#e2e8f0;font-variant-numeric:tabular-nums"></div>
 <div style="margin-top:10px;font-size:11px;color:#64748b">100% Live Web Worker Simulation Active · Click or press any key to wake</div>
 </div></div>
@@ -614,13 +614,13 @@ function dimShift(){
  logReset('dim');_minHoldT=_minGateT=0;
  if(S.preBossPreset)restorePre();
  const gain=dimGain();
- S.dim=(S.dim||0)+1;S.dimShards=(S.dimShards||0)+gain;S.corr=0;
+ S.dim=(S.dim||0)+1;S.dimShards=(S.dimShards||0)+gain;S.corr=minFaceCorr();
  const keepDimPct=Math.min(0.60,0.15*(A.k.astralEcho||0));
  const keptNodes=keepDimPct>0?S.nodes.slice(0,Math.floor(S.nodes.length*keepDimPct)):[];
  const f=fresh();
  ['gold','farm','lv','gl','growth','legacy','legacyTotal','legacyPending','art','astralCubes','astralTotal','wType','wType2','mutUp'].forEach(k=>S[k]=f[k]);
  S.nodes=keepPermNodes(keptNodes);S.cycleSplits={};S.cycleStartPlay=S.stats.play||0;
- startRun(true);S.runTime=0;S.bossesKilled=0;bossFails=0;skip=0;lastRatio=0;
+ startRun(true);bankMomentum();S.runTime=0;S.bossesKilled=0;bossFails=0;skip=0;lastRatio=0;
  rebuild();skills();spawn();save();ui();
  say(`Dimension Shift -> D${S.dim}! +${fmt(gain)} Dimension Shards.`);
 }
@@ -633,6 +633,7 @@ const canMinify=()=>!S.activeChal&&(S.realm||0)<maxRealm()&&hpAt(S.wave)>=realmG
 const minifyJump=()=>!canMinify()?0:Math.max(1,Math.min(maxRealm()-(S.realm||0),1+Math.floor((Math.log10(hpAt(S.wave))-(100+6*(S.realm||0)))/6)+Math.floor(dimN()/DG.jumpEvery)));
 const minifyGain=()=>{if(!canMinify())return 0;const j=minifyJump(),r0=S.realm||0,mult=(1+0.15*(A.k.singularityLattice||0))*(1+0.50*cubeUpg('con'))*(1+0.05*rl('hyperCompress'))*(faceMastery(5,0)?2.5:1)*dimBounty();let tot=0;for(let s=0;s<j;s++){const r=r0+s;tot+=Math.max(1,Math.floor((Math.floor(Math.log10(hpAt(S.wave))-(99+6*r))+r+1+(r===0?1:0))*mult))}return tot};
 function logReset(t){const L=S.resetLogs||(S.resetLogs={warp:[],astral:[],dim:[],minify:[],face:[]});const a=L[t]||(L[t]=[]);const c=cubeObj(),tm=(t==='warp'||t==='astral')?(S.runTime||0):Math.max(0,(S.stats.play||0)-(S.cycleStartPlay||0));a.push([Date.now(),tm,S.wave||0,Math.floor(cycleLegacy()),Math.max(0,(c.shards||0)-(c.arrive||0))]);if(a.length>10)a.shift()}
+function bankMomentum(){if((S.realm||0)>=1&&S.legacyTotal===0&&S.legacyPending>0){S.legacy+=S.legacyPending;S.legacyTotal+=S.legacyPending;S.legacyPending=0}}
 function minifyWorld(){
  if(!canMinify())return;
  _minHoldT=_minGateT=0;
@@ -641,7 +642,7 @@ function minifyWorld(){
  S.realm=(S.realm||0)+j;S.singularity=(S.singularity||0)+gain;S.dim=0;S.corr=minFaceCorr();syncFaceBest();logReset('minify');
  const f=fresh();
  ['gold','farm','lv','gl','growth','legacy','legacyTotal','legacyPending','art','astralCubes','astralTotal','nodes','wType','wType2','mutUp'].forEach(k=>S[k]=f[k]);
- S.cycleSplits={};S.cycleStartPlay=S.stats.play||0;const floorW=momentumWave();S.wave=floorW;if(floorW>1)skipRewards(1,floorW-1);S.runTime=0;S.bossesKilled=0;bossFails=0;skip=0;lastRatio=0;
+ S.cycleSplits={};S.cycleStartPlay=S.stats.play||0;const floorW=momentumWave();S.wave=floorW;S.momLegacy=0;if(floorW>1){skipRewards(1,floorW-1);S.momLegacy=cycleLegacy();bankMomentum()}S.runTime=0;S.bossesKilled=0;bossFails=0;skip=0;lastRatio=0;
  rebuild();skills();spawn();save();ui();
  say(`World Minified ${j>1?`(+${j} Realms) `:''}-> Realm R${S.realm}! +${fmt(gain)} Singularity Shards.`);
 }
@@ -716,7 +717,7 @@ function accrue(){
  const earned=min*tRate(),gain=research(earned);addTemporal(gain);S.last=now;
  const eff=Math.min(.95,Math.min(0.80,0.35+(A.s.offEff||0)+aura('wisp')+cpOffEff())+.015*rl('battery')),res={res:earned-gain,temp:gain,surge:0,gold:0,shards:0,xp:0,min,eff};
  const away=Math.max(0,min*60-simCredit);
- if(!S.surgeOn&&away>=10){res.surge=Math.min(surgeCap()-S.surgeBank,away*.1);S.surgeBank+=res.surge}
+ if(away>=10){res.surge=Math.min(surgeCap()-S.surgeBank,away*.1);S.surgeBank+=res.surge}
  if(away>=5)gapAcc+=away;simCredit=0;if(S.activeChal)gapAcc=0;
  if(gapAcc>=.5){ // offline sim at 35% efficiency: never advances waves or stages
   const sec=gapAcc;gapAcc=0;
@@ -1202,7 +1203,7 @@ function draw(){
  shots.forEach(s=>{g.fillStyle=s.color;
   if(s.arc){g.globalAlpha=.35;g.beginPath();g.arc(s.x-(s.t.x-s.sx)*.03,s.y-(s.t.y-s.sy)*.03,s.r,0,7);g.fill();g.globalAlpha=1}
   g.beginPath();if(s.shape==='shard'){g.moveTo(s.x,s.y-6);g.lineTo(s.x+5,s.y+4);g.lineTo(s.x-5,s.y+4)}else g.arc(s.x,s.y,s.r,0,7);g.fill()});
- CFG.weapons.forEach((w,i)=>{if(!S.lv[i])return;const wx=MX(i),wy=MY(i)-13;g.fillStyle='rgba(15,22,38,0.92)';g.fillRect(wx-48,wy,96,24);g.strokeStyle=TYPES[S.wType[i]].c;g.lineWidth=1.2;g.strokeRect(wx-48,wy,96,24);g.fillStyle='#f1f5f9';g.fillText(w.n,wx+6,wy+16);badge(wx-39,wy+12,S.wType[i])});
+ CFG.weapons.forEach((w,i)=>{if(!S.lv[i])return;const wx=MX(i),wy=MY(i)-13;g.fillStyle='rgba(15,22,38,0.92)';g.fillRect(wx-48,wy,96,24);const dc=dualColorOpen();g.strokeStyle=TYPES[S.wType[i]].c;g.lineWidth=1.2;g.strokeRect(wx-48,wy,96,24);if(dc){g.strokeStyle=TYPES[S.wType2[i]].c;g.beginPath();g.moveTo(wx,wy);g.lineTo(wx+48,wy);g.lineTo(wx+48,wy+24);g.lineTo(wx,wy+24);g.stroke()}g.fillStyle='#f1f5f9';g.fillText(w.n,wx+(dc?12:6),wy+16);badge(wx-39,wy+12,S.wType[i]);if(dc)badge(wx-21,wy+12,S.wType2[i])});
  drawPets();drawAvatarAndCube();drawDrone();snapReticle();
  if(floats.length){g.font='bold 13px system-ui';floats.forEach(f=>{g.globalAlpha=Math.max(0,Math.min(1,f.t*1.5));g.fillStyle=f.color;g.fillText(f.text,f.x,f.y)});g.globalAlpha=1;g.font='11px system-ui'}
  if(bossLeft>0&&alive().some(c=>c.boss)){const bAlive=alive().filter(c=>c.boss),low=bossLeft<5,bTxt=(bAlive.length>1?`BOSSES (${bAlive.length})`:'BOSS · '+TYPES[bAlive[0].type].n)+' · '+bossLeft.toFixed(low?1:0)+'s';g.font=low?'bold 18px system-ui':'bold 16px system-ui';const bw=g.measureText(bTxt).width+24;g.fillStyle='rgba(8,12,24,0.88)';g.fillRect(400-bw/2,5,bw,24);g.strokeStyle=low?'#ff2d55':'rgba(148,163,184,0.45)';g.lineWidth=1.2;g.strokeRect(400-bw/2,5,bw,24);g.fillStyle=low?(Math.sin(spin*12)>0?'#ff2d55':'#fca5a5'):'#f8fafc';g.fillText(bTxt,400,22);g.font='11px system-ui'}
@@ -1760,7 +1761,7 @@ const nextAstralLegacy=()=>{const n=astralGain()+1;let v=Math.ceil(15000*n**(1/.
 function astralReset(){
  if(S.activeChal||!astralGain())return;if(S.preBossPreset)restorePre();
  logReset('astral');_minHoldT=_minGateT=0;const gain=astralGain();S.astralCubes+=gain;S.astralTotal+=gain;const f=fresh();
- ['gold','farm','lv','legacy','legacyTotal','legacyPending','art','wType','wType2'].forEach(k=>S[k]=f[k]);startRun(true);if((S.realm||0)>=1&&S.legacyTotal===0&&S.legacyPending>0){S.legacy+=S.legacyPending;S.legacyTotal+=S.legacyPending;S.legacyPending=0}S.corr=minFaceCorr();spawn();say(`Astral Reset complete (Momentum start: W${S.wave}).`);
+ ['gold','farm','lv','legacy','legacyTotal','legacyPending','art','wType','wType2'].forEach(k=>S[k]=f[k]);const keepCorr=S.corr||0;startRun(true);bankMomentum();S.corr=Math.max(minFaceCorr(),Math.min(voidCap(),keepCorr));spawn();say(`Astral Reset complete (Momentum start: W${S.wave}).`);
 }
 var CUBE_UPGS_G=null;
 let petPool=0,lastT=null,_aaHold=0,_agSpent={w:0,u:0,m:0,s:0};
@@ -2252,7 +2253,7 @@ function cachedPath(id){let p=pathCache.get(id);if(!p){p=pathTo(id);if(pathCache
 const pathCost=()=>path.reduce((a,i)=>a+starCost(NODES[i]),0);
 const BG=Array.from({length:180},(_,i)=>({x:Math.random(),y:Math.random(),f:[.15,.35,.65][i%3],p:Math.random()*6.28,s:.6+(i%3)*.5}));
 const SHORT={dmg:'Dmg',gold:'Gold',fire:'Fire',crit:'Crit',pet:'Pet',drop:'Drops',legacy:'Legacy',radius:'Radius',bounce:'Bounce',type:'Type',offline:'Offline',offEff:'Off Eff'};
-const labelOf=n=>n.type==='minor'?(([k,v])=>`+${v<1?+(v*100).toFixed(1)+'%':v} ${SHORT[k]}`)(n.stats[0]):n.type==='note'?STAT[n.stats[0][0]][1]:n.name.split(':')[0];
+const labelOf=n=>n.name?n.name.split(':')[0]:n.type==='minor'?(([k,v])=>`+${v<1?+(v*100).toFixed(1)+'%':v} ${SHORT[k]}`)(n.stats[0]):n.type==='note'?STAT[n.stats[0][0]][1]:n.name.split(':')[0];
 const RAD={key:14,bridge:11,note:9,minor:5},ARMCOL={pet:'#38bdf8',weapon:'#fb923c',auto:'#a3e635'};
 const glow=(x,y,r,rgb,a)=>{const gr=m.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${rgb},${a})`);gr.addColorStop(1,`rgba(${rgb},0)`);m.fillStyle=gr;m.beginPath();m.arc(x,y,r,0,7);m.fill()};
 const SHOOTERS=Array.from({length:7},(_,i)=>({ph:i*1.9,spd:0.22+0.05*(i%3),ang:0.4+i*0.85}));
@@ -2270,7 +2271,7 @@ function drawMap(){
  const OX=W/2-view.x*z,OY=H/2-view.y*z;
  if(!drawMap.px||drawMap.px.length<NODES.length){drawMap.px=new Float32Array(NODES.length);drawMap.py=new Float32Array(NODES.length);drawMap.st=new Uint32Array(NODES.length);drawMap.gen=0;drawMap.out={x:0,y:0}}
  const gen=++drawMap.gen,PX=drawMap.px,PY=drawMap.py,ST=drawMap.st,OUT=drawMap.out;
- const pt=n=>{const id=n.id;if(ST[id]!==gen){ST[id]=gen;let nx=n.x,ny=n.y;if(S.cosmicFx&&n.cx!==undefined&&n.orbitSpd){const dx=n.bx-n.cx,dy=n.by-n.cy,swirl=Math.sin(T*n.orbitSpd+n.cluster)*0.08,sway=Math.cos(T*0.7+id*0.1)*2.5;const cs=Math.cos(swirl),sn=Math.sin(swirl);nx=n.cx+dx*cs-dy*sn+sway;ny=n.cy+dx*sn+dy*cs-sway}PX[id]=OX+nx*z;PY[id]=OY+ny*z}OUT.x=PX[id];OUT.y=PY[id];return OUT};
+ const pt=n=>{const id=n.id;if(ST[id]!==gen){ST[id]=gen;let nx=n.x,ny=n.y;if(S.cosmicFx&&n.cx!==undefined&&n.orbitSpd){const dx=n.bx-n.cx,dy=n.by-n.cy,swirl=Math.sin(T*n.orbitSpd+n.cluster)*0.08,sway=Math.cos(T*0.7+id*0.1)*2.5;const cs=Math.cos(swirl),sn=Math.sin(swirl);nx=n.cx+dx*cs-dy*sn+sway;ny=n.cy+dx*sn+dy*cs-sway}n.rx=nx;n.ry=ny;PX[id]=OX+nx*z;PY[id]=OY+ny*z}OUT.x=PX[id];OUT.y=PY[id];return OUT};
  const O={x:OX,y:OY};
  // arm nebulae
  if(S.cosmicFx)for(let a=0;a<6;a++){const an=a*Math.PI/3+.9,R=1200*z;m.save();m.translate(OX+Math.cos(an)*R,OY+Math.sin(an)*R);m.rotate(an+T*.05*(a%2?-1:1));m.scale(1,.55);
@@ -2280,7 +2281,7 @@ function drawMap(){
  [[120,1],[165,-1],[1600,1]].forEach(([r,d],i)=>{m.strokeStyle='rgba(255,230,109,.22)';m.setLineDash(i%2?[4,12]:[18,10]);m.lineDashOffset=T*14*d;m.beginPath();m.arc(OX,OY,r*z,0,7);m.stroke()});
  m.setLineDash([]);m.lineDashOffset=0;
  const q=$('mSearch').value.trim().toLowerCase(),inP=new Set(path),done=armDone();
- const seen=n=>{if(n.id>=lim)return false;const x=OX+n.x*z,y=OY+n.y*z;return x>-80&&x<W+80&&y>-80&&y<H+80};
+ const seen=n=>{if(n.id>=lim)return false;const x=OX+(n.rx!==undefined?n.rx:n.x)*z,y=OY+(n.ry!==undefined?n.ry:n.y)*z;return x>-80&&x<W+80&&y>-80&&y<H+80};
  const vis=NODES.filter(seen),vset=new Set(vis);
  const E={dim:[],far:[],on:[],plan:[],gold:[]};
  const edge=(a,ax,ay,b,bx,by,on,p)=>{const gold=on&&a.arm!==undefined&&a.id<3000&&done[a.arm];E[p?'plan':gold?'gold':on?'on':(a.type==='bridge'||b.type==='bridge'||a.id>=3000||b.id>=3000)?'far':'dim'].push({x:ax,y:ay},{x:bx,y:by})};
@@ -2289,12 +2290,12 @@ function drawMap(){
    pt(n);const ax=OUT.x,ay=OUT.y;pt(o);const bx=OUT.x,by=OUT.y;
    edge(n,ax,ay,o,bx,by,owned.has(n.id)&&owned.has(j),inP.has(n.id)&&(inP.has(j)||owned.has(j))||inP.has(j)&&owned.has(n.id))})});
  const stroke=(L,c,w)=>{if(!L.length)return;m.strokeStyle=c;m.lineWidth=w;m.beginPath();for(let i=0;i<L.length;i+=2){m.moveTo(L[i].x,L[i].y);m.lineTo(L[i+1].x,L[i+1].y)}m.stroke()};
- stroke(E.dim,'rgba(145,185,235,0.24)',1);m.setLineDash([4,4]);stroke(E.far,'rgba(145,185,235,0.34)',1.4);m.setLineDash([]);stroke(E.on,'#7ee2a0',2);stroke(E.plan,'#ffe66d',2);stroke(E.gold,'rgba(255,215,120,.3)',7);stroke(E.gold,'#fff6d5',2);
+ stroke(E.dim,'rgba(145,185,235,0.24)',1);m.setLineDash([4,4]);stroke(E.far,'rgba(145,185,235,0.34)',1.4);m.setLineDash([]);stroke(E.on,'rgba(126,226,160,.55)',1.4);stroke(E.plan,'#ffe66d',2);stroke(E.gold,'rgba(150,185,235,.3)',1);
  // origin spokes, arm-tinted
  NODES.forEach(n=>{if(!n.root||owned.has(n.id)||inP.has(n.id))return;const p=pt(n);m.globalAlpha=.45;m.strokeStyle=ARMCOL[ARMS[n.arm]];m.lineWidth=2.5;m.beginPath();m.moveTo(OX,OY);m.lineTo(p.x,p.y);m.stroke()});m.globalAlpha=1;
  // energy motes along owned and planned paths
  m.fillStyle='#fff';[E.on,E.plan,E.gold].forEach(L=>{const step=Math.max(1,Math.ceil(L.length/120))*2;for(let i=0;i<L.length;i+=step){const t=(T*.55+i*.137)%1,a=L[i],b=L[i+1];m.globalAlpha=.85;m.beginPath();m.arc(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,2.1,0,7);m.fill()}});m.globalAlpha=1;
- const hitQ=n=>q&&describe(n).toLowerCase().includes(q);
+ const hitQ=n=>q.length>=2&&nodeMatch(n,q);
  vis.forEach(n=>{const p=pt(n),found=hitQ(n),col=n.type==='key'?'#ff6bcb':n.type==='bridge'?'#ffffff':ARMCOL[ARMS[n.arm]];
   const rad=Math.max(1.5,RAD[n.type]*z);
   const tw=owned.has(n.id)?1:.62+.38*Math.sin(T*2.6+n.id*1.37);m.globalAlpha=q&&!found?.15:tw;m.fillStyle=owned.has(n.id)?(n.arm!==undefined?ARMCOL[ARMS[n.arm]]:'#ffe66d'):col;
@@ -2328,12 +2329,12 @@ function drawMap(){
  // labels: hovered and selected first, then keystones > notables > minors; overlapping rectangles are skipped
  const placed=[];m.font='11px system-ui';m.textAlign='center';m.lineJoin='round';
  const say_=(text,x,y,col)=>{m.lineWidth=3;m.strokeStyle='rgba(8,12,24,0.85)';m.strokeText(text,x,y);m.fillStyle=col;m.fillText(text,x,y)};
- if(z>=.20){
+ if(z>=.05){
   const outerRing=lim>3000?14:12,maxR=(280+(outerRing-1)*380+110)*z,midR=(280+4.5*380)*z;
   m.font='bold 13px system-ui';
   for(let a=0;a<6;a++){
    const an=a*Math.PI/3+0.52,x=OX+Math.cos(an)*165*z,y=OY+Math.sin(an)*165*z,text={pet:'Pet',weapon:'Weapon',auto:'Auto'}[ARMS[a]],w=m.measureText(text).width;
-   placed.push({l:x-w/2,r:x+w/2,t:y-11,b:y+4});say_(text,x,y,ARMCOL[ARMS[a]]);
+   if(z>=.20){placed.push({l:x-w/2,r:x+w/2,t:y-11,b:y+4});say_(text,x,y,ARMCOL[ARMS[a]])}
    const sectorTxt=`SECTOR ${a+1} · ${{pet:'BEAST',weapon:'ARSENAL',auto:'DOMINION'}[ARMS[a]]}`;
    [maxR,midR].forEach((rad,idx)=>{if(idx===1&&z<0.32)return;
     const sx=OX+Math.cos(an)*rad,sy=OY+Math.sin(an)*rad;
@@ -2356,9 +2357,9 @@ function startMapLoop(){if(mapLooping)return;mapLooping=true;let last=0;const f=
 const TYPEN={minor:['Minor Star','#9fb0d8'],note:['Notable Cluster','#ffd166'],bridge:['Synergy Bridge','#ffffff'],key:['Keystone','#ff6bcb']};
 const fmtStat=(k,v)=>`+${v<1?+(v*100).toFixed(2)+'%':+v.toFixed(1)} ${STAT[k][1]}`;
 function starHTML(n){
- const [tn,col]=/^grav/.test(n.extra||'')?['Keystone · Dimensional Gravity',TYPEN.key[1]]:TYPEN[n.type],lines=n.stats?n.stats.map(([k,v])=>fmtStat(k,v)):[n.type==='bridge'?n.desc:n.name];
- const title=n.type==='key'?n.name.split(':')[0]:n.type==='bridge'?n.name:STAT[n.stats[0][0]][1];
- if(/^grav/.test(n.extra||''))lines.unshift(n.name);
+ const [tn,col]=/^grav/.test(n.extra||'')?['Keystone · Dimensional Gravity',TYPEN.key[1]]:(n.type==='note'&&n.name)?['Keystone · Notable',TYPEN.key[1]]:TYPEN[n.type],lines=n.stats?n.stats.map(([k,v])=>fmtStat(k,v)):[n.type==='bridge'?n.desc:n.name];
+ const title=n.type==='key'||(n.type==='note'&&n.name)?n.name.split(':')[0]:n.type==='bridge'?n.name:STAT[n.stats[0][0]][1];
+ if(/^grav/.test(n.extra||'')||(n.type==='note'&&n.name))lines.unshift(n.name);
  return `<div class="mt" style="color:${col}">${tn} · Ring ${n.r}${n.type==='bridge'?'':' · '+{pet:'Pet',weapon:'Weapon',auto:'Automation'}[ARMS[n.arm]]+' arm'}</div><b>${title}</b>${lines.map(l=>`<div>${l}</div>`).join('')}`;
 }
 const status=(n,pth)=>{if(owned.has(n.id))return '<div class="ok">✔ Owned</div>';const c=pth.reduce((a,i)=>a+starCost(NODES[i]),0);
@@ -2384,8 +2385,9 @@ function card(){
  $('mInfo').innerHTML=starHTML(sel)+status(sel,path)+(path.length>1?`<div class="mt">Whole path gives (base values)</div>${pathTotals().map(l=>`<div>${l}</div>`).join('')}`:'');
  const c=pathCost();$('mBuy').disabled=!path.length||S.astralCubes<c;$('mBuy').textContent=path.length?`Allocate path (${c} Astral)`:'Allocated';
 }
+const nodeMatch=(n,q)=>{const h=s=>s&&String(s).toLowerCase().includes(q);return h(describe(n))||h(n.name)||h(n.extra)||h(n.key)||('#'+n.id===q)||(String(n.id)===q)};
 const starAt=e=>{const b=mc.getBoundingClientRect(),x=view.x+(e.clientX-b.left-b.width/2)/view.z,y=view.y+(e.clientY-b.top-b.height/2)/view.z;
- let best=null,bd=18/view.z;NODES.forEach(n=>{if(n.id>=starLimit())return;const q=Math.hypot(n.x-x,n.y-y);if(q<bd){bd=q;best=n}});return best};
+ let best=null,bd=1e9;NODES.forEach(n=>{if(n.id>=starLimit())return;const q=Math.hypot((n.rx!==undefined?n.rx:n.x)-x,(n.ry!==undefined?n.ry:n.y)-y)*view.z;if(q<=Math.max(RAD[n.type]+5,14)&&q<bd){bd=q;best=n}});return best};
 function mapTip(n,e){const t=$('mTip');if(!n){const had=hov;hov=null;t.style.display='none';if(had)drawMap();return}
  if(hov!==n){hov=n;t.innerHTML=starHTML(n)+status(n,cachedPath(n.id));drawMap()}
  t.style.display=S.mapHoverTips?'block':'none';t.style.left=Math.max(4,Math.min(e.clientX+14,innerWidth-t.offsetWidth-4))+'px';t.style.top=Math.max(4,Math.min(e.clientY+14,innerHeight-t.offsetHeight-4))+'px'}
@@ -2393,7 +2395,7 @@ mc.onpointerleave=()=>mapTip(null);
 function openMap(){map.style.display='flex';$('mSearch').value='';path=[];sel=null;hov=null;pin=null;map.querySelectorAll('.pin').forEach(b=>b.classList.remove('on'));$('mHint').textContent=HINT;$('mTip').style.display='none';$('mSpec').value=S.astralSpec in SPECS?S.astralSpec:'balanced';card();playNova();drawMap();startMapLoop()}
 $('mClose').onclick=()=>{map.style.display='none';pathCache.clear()};
 $('mCenter').title='Reset pan & zoom to Origin';$('mCenter').onclick=()=>{view={x:0,y:0,z:.5};drawMap()};
-$('mSearch').oninput=drawMap;
+$('mSearch').oninput=()=>{const q=$('mSearch').value.trim().toLowerCase();if(q.length>=2){const hit=NODES.find(n=>n.id<starLimit()&&nodeMatch(n,q));if(hit){view.x=hit.x;view.y=hit.y;view.z=Math.max(view.z,0.55)}}drawMap()};
 const clearSel=()=>{sel=null;path=[];if(pin)setPin(null);card();drawMap()};
 $('mClear').onclick=clearSel;
 $('mTips').onclick=()=>{S.mapHoverTips=!S.mapHoverTips;if(!S.mapHoverTips)$('mTip').style.display='none';save();mapBarText()};
@@ -2405,7 +2407,8 @@ function allPaths(){const D=NODES.map(n=>n.root?starCost(n):Infinity),P=NODES.ma
  NODES.forEach(n=>{if(n.root)open.add(n.id)});owned.forEach(i=>{D[i]=0;open.add(i)});
  while(open.size){let u=-1;for(const i of open)if(u<0||D[i]<D[u])u=i;open.delete(u);done.add(u);
   for(const v of NODES[u].adj){if(v>=starLimit()||done.has(v))continue;const c=D[u]+(owned.has(v)?0:starCost(NODES[v]));if(c<D[v]){D[v]=c;P[v]=u;open.add(v)}}}
- return D}
+ D.P=P;return D}
+const pathFromAll=(AP,t)=>{if(owned.has(t))return [];if(!isFinite(AP[t]))return [];const out=[];for(let i=t;i>=0&&!owned.has(i);i=AP.P[i])out.unshift(i);return out};
 function setPin(cat){pin=null;$('mHint').textContent=HINT;map.querySelectorAll('.pin').forEach(b=>b.classList.toggle('on',b.dataset.p===cat));
  if(!cat){drawMap();return}
  const D=allPaths(),keys=PINS[cat];let best=null;
@@ -2422,8 +2425,9 @@ $('mSpend').onclick=()=>{if(autoSpend(600))afterAuto();else if(S.astralCubes>0&&
 $('mAuto').onclick=()=>{S.autoAstralSpec=!S.autoAstralSpec;save();mapBarText()};
 $('mBuy').onclick=()=>{const c=pathCost();if(!path.length||S.astralCubes<c)return;const p=path;path=[];hov=null;allocate(p,c);ui();card();drawMap();if(pin&&owned.has(pin.id))setPin(pin.cat)}; // guided: jump to the next target in the same category
 mc.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};mc.setPointerCapture(e.pointerId)};
-mc.onpointermove=e=>{if(!drag){if(e.pointerType!=='touch'&&!isTouchMove(e))mapTip(starAt(e),e);return}const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(drag.moved){mapTip(null);view.x=Math.max(-9500,Math.min(9500,drag.vx-dx/view.z));view.y=Math.max(-9500,Math.min(9500,drag.vy-dy/view.z));drawMap()}};
-mc.onpointerup=e=>{const d=drag;drag=null;if(!d||d.moved)return;
+mc.onpointermove=e=>{if(!drag){if(e.pointerType!=='touch'&&!isTouchMove(e))mapTip(starAt(e),e);return}const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(drag.moved){mapTip(null);view.x=Math.max(-16000,Math.min(16000,drag.vx-dx/view.z));view.y=Math.max(-16000,Math.min(16000,drag.vy-dy/view.z));drawMap()}};
+mc.onpointercancel=e=>{drag=null;try{mc.releasePointerCapture(e.pointerId)}catch(_){}};
+mc.onpointerup=e=>{const d=drag;drag=null;try{mc.releasePointerCapture(e.pointerId)}catch(_){}if(!d||d.moved)return;
  const best=starAt(e);if(!best||best===sel){clearSel();return}
  sel=best;path=cachedPath(best.id);card();drawMap()};
 let pinchD=0;
@@ -2453,16 +2457,17 @@ function autoSpend(maxNodes=250){
  const take=id=>{bank-=starCost(NODES[id]);owned.add(id);bought.push(id)};
  if(spec().line){
   while(bank>0){
+   const AP=allPaths();
    const cands=spec().k.map(k=>{
     if(NODES.some(n=>hasKey(n,k)&&owned.has(n.id)))return null;
     const t=NODES.find(n=>hasKey(n,k)&&n.id<lim);if(!t)return null;
-    const pth=cachedPath(t.id);if(!pth.length)return null;
+    const pth=pathFromAll(AP,t.id);if(!pth.length)return null;
     return {t,pth,cost:pth.reduce((a,i)=>a+starCost(NODES[i]),0)};
    }).filter(Boolean).sort((a,b)=>a.cost-b.cost);
    if(!cands.length)break;
    const target=cands[0];
    for(const id of target.pth){if(starCost(NODES[id])>bank){hold=true;break}if(bought.length>=maxNodes){capped=true;break}take(id)}
-   pathCache.clear();if(hold||capped)break;
+   if(hold||capped)break;
   }
  }
  if(!hold&&!capped){
@@ -2770,7 +2775,7 @@ gate(panel.mods,10,p=>{
   });
   box=home});
  const grid=el('div',p,'grid wgrid');
- order.forEach(i=>{const w=CFG.weapons[i],c=el('div',grid,'card wcard');el('b',c,'',w.n);el('div',c,'pet-stats wdesc',w.desc);el('div',c,'pet-stats wdesc',`Affinity: ${w.aff.join(', ')}`);const sl=el('div',c,'pet-stats'),row=el('div',c,'chips');
+ order.forEach(i=>{const w=CFG.weapons[i],c=el('div',grid,'card wcard'),bt=el('b',c,'',w.n);live.push(()=>{const t=w.n+' ['+TYPES[S.wType[i]].t+(dualColorOpen()?' / '+TYPES[S.wType2[i]].t:'')+']';if(bt.textContent!==t)bt.textContent=t});el('div',c,'pet-stats wdesc',w.desc);el('div',c,'pet-stats wdesc',`Affinity: ${w.aff.join(', ')}`);const sl=el('div',c,'pet-stats'),row=el('div',c,'chips');
   const sockRow=el('div',c,'inline'),tray=el('div',c,'tray');let open=-1,sig='';
   const badges=[0,1,2].map(s=>{const x=el('button',sockRow);x.onclick=()=>{open=open===s?-1:s;ui()};return x});
   live.push(()=>{sockRow.hidden=S.maxWave<600;tray.hidden=sockRow.hidden||open<0;
@@ -3129,7 +3134,7 @@ gate(prestigeSide,100,p=>{
  // Tab 1: Warp & Relics
  const pWarp=addPrTab('warp','Warp & Relics',()=>S.legacyPending>0?`+${fmt(S.legacyPending)} Leg`:`${fmt(S.legacy)} Leg`);
  box=pWarp;
- armBtn('warp',()=>`Time Warp (+${fmt(S.legacyPending)} Legacy · +${fmt(((1+.1*(S.legacyTotal+S.legacyPending))/(1+.1*S.legacyTotal)-1)*100)}% Global Dmg)${canWarp()?'':` · needs W${warpAt()}`}`,canWarp,timeWarp,'⚠️ Click again to confirm Time Warp... (resets wave, gold & weapon levels)');
+ armBtn('warp',()=>`Time Warp (+${fmt(S.legacyPending)} Legacy · +${fmt(((1+.1*(S.legacyTotal+S.legacyPending))/(1+.1*S.legacyTotal)-1)*100)}% Global Dmg)${canWarp()?'':(S.wave+(S.farm?1:0))>=warpAt()&&S.legacyPending<=0?' · needs pending Legacy':` · needs W${warpAt()}`}`,canWarp,timeWarp,'⚠️ Click again to confirm Time Warp... (resets wave, gold & weapon levels)');
  artHead=el('div',pWarp,'pet-stats');
  btn(()=>'Buy All Artifacts (Cheapest)',()=>CFG.artifacts.some(a=>S.legacy>=aCost(a)),()=>{for(let k=0;k<5000;k++){const a=CFG.artifacts.reduce((x,y)=>aCost(y)<aCost(x)?y:x);if(S.legacy<aCost(a))break;S.legacy-=aCost(a);S.art[a.k]=al(a.k)+1}});
  {const g2=el('div',pWarp,'grid2');box=g2;
@@ -3357,7 +3362,7 @@ live.push(()=>{const t=S.stats,h=(t.play||0)/3600;rec.textContent=[['Play time',
 const sum=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h.toString(36)};
 const exportStr=()=>{const b=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const meta=`W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,16).replace('T','_')}`;return `CR1:${sum(b)}:${b}:${meta}`};
 function importStr(x){try{const [tag,h,b]=x.trim().split(':');if(tag!=='CR1'||sum(b)!==h)throw 0;const d=decodeURIComponent(escape(atob(b))),o=JSON.parse(d);if(!Array.isArray(o.lv))throw 0;localStorage.setItem(KEY,JSON.stringify(mergeSave(fresh(),o)));noSave=true;location.reload()}catch(e){say('Import failed: invalid or damaged save string.')}}
-function downloadSave(){const a=el('a');a.href=URL.createObjectURL(new Blob([exportStr()],{type:'text/plain'}));a.download=`cube-rift-v23.11-W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}
+function downloadSave(){const a=el('a');a.href=URL.createObjectURL(new Blob([exportStr()],{type:'text/plain'}));a.download=`cube-rift-v23.16-W${S.wave}-L${Math.floor(S.legacyTotal)}-A${S.astralTotal}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}
 const CODEX=(()=>{
  const list=[];
  for(let i=1;i<=40;i++)list.push([`Wave ${i*125}`,()=>S.maxWave>=i*125]);
@@ -3372,7 +3377,7 @@ const CODEX=(()=>{
 })();
 const codexCount=()=>CODEX.reduce((a,[,fn])=>a+(fn()?1:0),0);
 const exportBuild=()=>{const p={eq:S.eq,cr:S.coreRules,doc:S.doctrine,pr:S.presets,cp:S.cpAlloc};const b=btoa(JSON.stringify(p));return `CRB1:${sum(b)}:${b}`};
-function importBuild(x){try{const [tag,h,b]=x.trim().split(':');if(tag!=='CRB1'||sum(b)!==h)throw 0;const p=JSON.parse(atob(b));if(Array.isArray(p.eq)&&p.eq.length===7)applyEq(p.eq);if(Array.isArray(p.cr))S.coreRules=p.cr;if(['none','artillerist','beastmaster','chronomancer'].includes(p.doc))S.doctrine=p.doc;
+function importBuild(x){try{const [tag,h,b]=x.trim().split(':');if(tag!=='CRB1'||sum(b)!==h)throw 0;const p=JSON.parse(atob(b));if(Array.isArray(p.eq)&&p.eq.length===7)applyEq(p.eq);if(Array.isArray(p.cr))S.coreRules=mergeSave(fresh(),{coreRules:p.cr}).coreRules;if(['none','artillerist','beastmaster','chronomancer'].includes(p.doc))S.doctrine=p.doc;
 const t=mergeSave(fresh(),{presets:p.pr,cpAlloc:p.cp});if(Array.isArray(p.pr))S.presets=t.presets;
 if(p.cp){const want=t.cpAlloc.off+t.cpAlloc.gold+t.cpAlloc.cube;if(want<=cp()+cpAllocSpent()){S.cpAlloc=t.cpAlloc;skills()}else say('CP sliders not imported: not enough free CP.')}
 save();ui();say('Build loadout imported!')}catch(e){say('Invalid CRB1: build code.')}}
@@ -3521,13 +3526,17 @@ head('Save Manager',panel.stats);
  mkSmRow('Utilities');
  btn(()=>'💬 Discord Report',()=>true,()=>{const pm=Math.floor((S.stats.play||0)/60),
   sp=SPLITS.filter(w=>S.splits[w]!==undefined).map(w=>{const v=S.splits[w];if(v<0)return `W${w} cleared`;const q=Math.floor(v/60);return `W${w} ${Math.floor(q/60)}h ${q%60}m`}).join(', ')||'none yet',
-  x=`v23.11 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${S.maxWave} · CP: ${chalDone()}/1550 · Splits: ${sp}\n${exportStr()}`;
+  x=`v23.16 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${S.maxWave} · CP: ${chalDone()}/1550 · Splits: ${sp}\n${exportStr()}`;
   if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>say('Copied Discord feedback report.'),()=>prompt('Copy your report:',x));else prompt('Copy your report:',x)});
  armBtn('erase',()=>'🗑️ Erase Save',()=>true,()=>{S=fresh();rebuild();skills();spawn();fReset()},'⚠️ Click again to wipe ALL progress');
  box=smHost;}
 
-head('Changelog (v23.11)',panel.stats,false);
+head('Changelog (v23.16)',panel.stats,false);
 {const cl=el('div',box,'pet-stats',`v23
+• v23.16: Cleanup, no new features. Momentum Legacy is banked after Minify and Dimension Shift (no more Time Warp wiping Gold); Minify clears stale Momentum Legacy; Astral Reset keeps Void Corruption and Dimension Shift sets it to the face minimum; offline Chrono Surge banks even if left ON; Astral map clicks hit stars where they are drawn, pan further, search from 2 characters (names, keys, #id) and show sector headers when zoomed out; Time Warp label, endgame goal and build import fixed.
+• Astral map: owned links drawn thin and soft like the mockup (no heavy cream web); Auto-Spend line specialties compute paths with one Dijkstra per pick.
+• Rift Arena nameplates and Loadouts weapon cards show [R] / [R / B] color badges once Dual-Color is unlocked.
+• v23.12: Astral map search pans to the first match; notable stars show their keystone names.
 • Astral Reset button and Open Astral Universe show Astral damage; Buy All Singularity sits above its upgrades; reset log deltas are labelled vs previous. Face 2/6 off-color healing now only triggers from primary shots (mods hit at 0.25×) and Mastered Prism Rifle is exempt; Frontier Auto-Push uses the 1.138 stage scale and advances stages offline; Auto-Expedition runs before Auto-Pet. New Regular Automation guide, Layer 4 guide covers Face Trials and Titan Cube Shards, and unlock popups are now 1-line. Astral Reset no longer freezes for seconds (the Momentum skip spammed a message per Rift Core drop). Auto-Astral fires at 2% of lifetime Astral when a run stalls; R33+ Titans drop Cube Shards; projectile/float/auto-buy loop caps. Hypercube Face Trials: 6 new R33+ trials (50 tiers each, +300 CP, CP sliders now to 550, +5% Cube Shards and +5 Avatar levels per mastered trial). Critical fixes: the game loop now recovers from any error instead of freezing (the likely cause of the 34-boss instakill crash). Auto-Astral needs real progress (a boss kill and the Astral minimum wave) and no longer waits on a Minify or Dimension Shift it can never reach at max Realm; at max Realm it also needs a stalled wave or a 25% lifetime gain. Dual-Color weapon tooltips and Arsenal labels now follow Prism Rifle or Face 2 mastery, weapon tooltips list socketed Rift Cores, and artifact and pet tooltips now include Overclock ranks, Fang charms and the Trophy aura cap. Regular automation (Auto-Buy after 5 Warps, Auto-Feed at W250, Auto-Reticle Mk.I at W1,500) is now separate from the Smart Astral stars; chips show (Reg) or a star, and every automation chip has a tooltip. The duplicate Auto-Time Warp star in Ring 2 is now the third Arena pet slot star, and automation and pet slot stars are kept by exact star, so Dimension Shift and Cube Face moves no longer hand back extra copies. Challenge exit rescue (gold floor, auto-buy, drop one wave if the wave is too tough), Challenges ignore Cube Face penalties, Comet Battery 320 base damage, Doctrine Matrix cost growth 1.38, Fire All activates Prism Shatter before Overcharge, Time Warp needs pending Legacy, Dimension Shift panel needs R2 and W5,000, Astral Reset keeps the Face corruption floor. Fixed the real freeze: the next-Astral-Legacy goal looped forever once Legacy passed about 1e19 (34 instakilled bosses get there fast), which also froze the page on reload. Pet duplicate ranks no longer loop once per rank. Auto-Spend buys at most 250 stars per second (600 on the button) and clears its path cache once per batch.
 
 v22
@@ -3754,10 +3763,11 @@ function ui(){
   if(S.maxWave<150)return ['🎯 Goal: Reach W150 (Pets)',null];
   if(S.maxWave<2000)return ['🎯 Push -> W2,000 (Astral)',null];
   if(S.nodes.length<3000&&S.astralCubes===0&&S.wave<=momentumWave()+50)return ['🎯 Rebuild Astral ('+S.nodes.length+'/3000'+(S.wave<2000?' · Push W2,000':'')+')',()=>{sideTab='prestige';setPrTab('astral');ui()}];
+  if((S.realm||0)>=maxRealm()&&hypercubeOpen())return ['🎯 Shift Cube Face (Hypercube)',()=>{sideTab='prestige';setPrTab('endgame');ui()}];
   return ['🎯 Push -> '+fmt(realmGate())+' HP (Minify)',null];
  };
  const [gTxt,gAct]=nextGoal();window.__goalAct=gAct;
- const hud=`<span class="hpill accent">v23.11</span><span class="hpill goal" onclick="if(window.__goalAct)window.__goalAct()" data-htip="goal">${gTxt}</span>${(S.dim||0)>0||canDimShift()?`<span class="hpill" data-htip="dim" style="color:${canDimShift()?'#fde047':'#e879f9'};border-color:${canDimShift()?'#fde047':'#e879f9'}">Dim D${S.dim||0}${canDimShift()?' ★':''}</span>`:''}${(S.dimShards||0)>0||(S.dim||0)>0?`<span class="hpill" data-htip="ds" style="color:#e879f9">DS ${fmt(S.dimShards||0)}</span>`:''}${S.maxWave>=2000||(S.realm||0)>0||S.astralTotal>0||canMinify()?`<span class="hpill" data-htip="realm" style="color:${canMinify()?'#fde047':'#38bdf8'};border-color:${canMinify()?'#fde047':'#38bdf8'}">Realm R${S.realm||0}${canMinify()?' ★':''}</span>`:''}${(S.singularity||0)>0||(S.realm||0)>0?`<span class="hpill" data-htip="sing" style="color:#f472b6">Singularity ${fmt(S.singularity||0)}</span>`:''}${(S.titanRelics||0)>0||(S.titansKilled||0)>0?`<span class="hpill gold" data-htip="relic">Relics ${fmt(S.titanRelics||0)}</span>`:''}${S.surgeBank>0?`<span class="hpill accent" data-htip="surge">⚡ ${mmss(S.surgeBank)}${S.surgeOn?' 2×':''}</span>`:''}${ct()?`<span class="hpill legacy" data-htip="void">Void ${ct()}</span>`:''}<span class="hpill">Wave ${S.wave}${S.farm?' (farm)':''}</span><span class="hpill gold">Gold ${fmt(S.gold)}</span>${S.maxWave>=5?`<span class="hpill growth" data-htip="growth">Growth ${fmt(S.growth)}</span>`:''}<span class="hpill legacy" data-htip="legacy">Legacy ${fmt(S.legacy)} (+${fmt(S.legacyPending)})</span>${S.maxWave>=200?`<span class="hpill pet" data-htip="shards">Shards ${fmt(Math.floor(S.shards))}</span>`:''}<span class="hpill pet pet-cnt" data-htip="pet">Pet ${fmt(S.petCubes)}</span>${S.maxWave>=300?`<span class="hpill" data-htip="cp">CP ${cp()} unspent · ${chalDone()} earned</span>`:''}${S.maxWave>=2000?`<span class="hpill" data-htip="astral">Astral ${fmt(S.astralCubes)}</span>`:''}<span class="hpill accent" data-htip="temp">Temporal ${tDisp} (${tRate().toFixed(1)}/m)</span>`;
+ const hud=`<span class="hpill accent">v23.16</span><span class="hpill goal" onclick="if(window.__goalAct)window.__goalAct()" data-htip="goal">${gTxt}</span>${(S.dim||0)>0||canDimShift()?`<span class="hpill" data-htip="dim" style="color:${canDimShift()?'#fde047':'#e879f9'};border-color:${canDimShift()?'#fde047':'#e879f9'}">Dim D${S.dim||0}${canDimShift()?' ★':''}</span>`:''}${(S.dimShards||0)>0||(S.dim||0)>0?`<span class="hpill" data-htip="ds" style="color:#e879f9">DS ${fmt(S.dimShards||0)}</span>`:''}${S.maxWave>=2000||(S.realm||0)>0||S.astralTotal>0||canMinify()?`<span class="hpill" data-htip="realm" style="color:${canMinify()?'#fde047':'#38bdf8'};border-color:${canMinify()?'#fde047':'#38bdf8'}">Realm R${S.realm||0}${canMinify()?' ★':''}</span>`:''}${(S.singularity||0)>0||(S.realm||0)>0?`<span class="hpill" data-htip="sing" style="color:#f472b6">Singularity ${fmt(S.singularity||0)}</span>`:''}${(S.titanRelics||0)>0||(S.titansKilled||0)>0?`<span class="hpill gold" data-htip="relic">Relics ${fmt(S.titanRelics||0)}</span>`:''}${S.surgeBank>0?`<span class="hpill accent" data-htip="surge">⚡ ${mmss(S.surgeBank)}${S.surgeOn?' 2×':''}</span>`:''}${ct()?`<span class="hpill legacy" data-htip="void">Void ${ct()}</span>`:''}<span class="hpill">Wave ${S.wave}${S.farm?' (farm)':''}</span><span class="hpill gold">Gold ${fmt(S.gold)}</span>${S.maxWave>=5?`<span class="hpill growth" data-htip="growth">Growth ${fmt(S.growth)}</span>`:''}<span class="hpill legacy" data-htip="legacy">Legacy ${fmt(S.legacy)} (+${fmt(S.legacyPending)})</span>${S.maxWave>=200?`<span class="hpill pet" data-htip="shards">Shards ${fmt(Math.floor(S.shards))}</span>`:''}<span class="hpill pet pet-cnt" data-htip="pet">Pet ${fmt(S.petCubes)}</span>${S.maxWave>=300?`<span class="hpill" data-htip="cp">CP ${cp()} unspent · ${chalDone()} earned</span>`:''}${S.maxWave>=2000?`<span class="hpill" data-htip="astral">Astral ${fmt(S.astralCubes)}</span>`:''}<span class="hpill accent" data-htip="temp">Temporal ${tDisp} (${tRate().toFixed(1)}/m)</span>`;
  if(hud!==lastHud)$('hud').innerHTML=lastHud=hud;
  tabBtns.forEach(o=>{o.b.hidden=(o.k==='pets'||o.k==='chal')&&S.maxWave<o.w;o.b.classList.toggle('on',v===o.k);o.b.classList.toggle('lock',S.maxWave<o.w);o.b.classList.toggle('new',S.maxWave>=o.w&&!S.seen[o.k]);panel[o.k].hidden=v!==o.k});
  const lane=v==='pets'&&open&&S.maxWave<200;
