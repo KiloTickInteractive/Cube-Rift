@@ -3235,7 +3235,7 @@ ${rl(k)>=max?'MAX':`${fmt(S.resProg[k]||0)}/${fmt(resCost(k))} T`}`,()=>res1Done
 ${dd}`,()=>S.doctrine===dk||(S.docCd||0)<=0,()=>{if(S.doctrine!==dk){S.doctrine=dk;S.docCd=15;skills()}}),()=>`${dn} Doctrine (15s realignment cooldown${(S.docCd||0)>0?`, ${Math.ceil(S.docCd)}s left`:''}): ${dtip}`);
   live.push(()=>b.classList.toggle('on',S.doctrine===dk));
  });
- box=prevD;
+ box=dw;
  const DIM_LAWS=[['vanguard','Vanguard Floor',1,10,'+100 start wave/lv'],['blitz','Boss Blitz',1,10,'+2 overkill skip/lv'],['echo','Chrono Echo',2,15,'+20% Temp rate/lv'],['bounty','Legacy Bounty',2,15,'+25% Legacy/lv']];
  const lawCost=([lk,,bc])=>Math.floor(bc*(1.45**dimLv(lk)));
  const bAllLaw=btn(()=>'Buy All Reality Laws (Cheapest)',()=>DIM_LAWS.some(u=>dimLv(u[0])<u[3]&&(S.dimShards||0)>=lawCost(u)),()=>{for(let k=0;k<500;k++){const u=DIM_LAWS.filter(x=>dimLv(x[0])<x[3]).sort((a,b)=>lawCost(a)-lawCost(b))[0];if(!u||(S.dimShards||0)<lawCost(u))break;S.dimShards-=lawCost(u);S.dimLaws[u[0]]=dimLv(u[0])+1}});
@@ -3245,7 +3245,7 @@ ${dd}`,()=>S.doctrine===dk||(S.docCd||0)<=0,()=>{if(S.doctrine!==dk){S.doctrine=
   tipWrap(btn(()=>`${ln} [${dimLv(lk)}/${mx}]
 ${ld} · ${dimLv(lk)>=mx?'MAX':fmt(lawCost(u))+' DS'}`,()=>dimLv(lk)<mx&&(S.dimShards||0)>=lawCost(u),()=>{const c=lawCost(u);S.dimShards-=c;S.dimLaws[lk]=dimLv(lk)+1}),()=>`${ln} (${dimLv(lk)}/${mx}): ${ld}`)
  });
- box=prevL;
+ box=prevD;
  const sw=el('div',pEnd);
  live.push(()=>{sw.hidden=S.maxWave<10000&&(S.realm||0)===0&&hpAt(S.wave)<1e85});
  tipWrap(armBtn('minify',()=>(S.realm||0)>=maxRealm()?`👑 MAX REALM R${maxRealm()} (UNIVERSE CONQUERED)`:canMinify()?`🌌 Minify World -> Realm R${(S.realm||0)+minifyJump()}${minifyJump()>1?` (+${minifyJump()}R)`:''} (+${fmt(minifyGain())} Shards${(S.realm||0)===0?' incl. +1 starter':''})`:`Minify World (needs ${fmt(realmGate())} HP · now ${fmt(hpAt(S.wave))})`,canMinify,minifyWorld,(S.realm||0)===0?'⚠️ Click again to Minify -> R1 (bring high-tier Rift Cores; raises Wave 1 HP ×1e6 & spawns 2 bosses)...':'⚠️ Click again to confirm World Minification...'),()=>'World Minification: Advances Realm R (advances +1 Realm per Minification) when wave HP reaches 10^(100 + 6R). Raises Wave 1 base HP by ×1e6, adds +1 simultaneous boss per boss wave, and awards Singularity Shards.');
@@ -3581,7 +3581,7 @@ head('Save Manager',panel.stats);
 
 head('Changelog (v23.22)',panel.stats,false);
 {const cl=el('div',box,'pet-stats',`v23
-• v23.22: Regular Auto-Buy now unlocks after 3 Time Warps (was 5). System Guides regrouped into 10 master guides; chapters appear in place as systems unlock, with ● UPDATED chips and ● NEW chapter markers. Unified look: pet cards, Challenge sub-tabs, Pacing Splits chips and weapon cards share one radius, border and pill style; tab NEW badges are brighter.
+• v23.22: Reality Laws: Buy All Reality Laws now sits directly above the four Law cards (it used to sit below the Dimension Shift button, away from them). Regular Auto-Buy now unlocks after 3 Time Warps (was 5). System Guides regrouped into 10 master guides; chapters appear in place as systems unlock, with ● UPDATED chips and ● NEW chapter markers. Unified look: pet cards, Challenge sub-tabs, Pacing Splits chips and weapon cards share one radius, border and pill style; tab NEW badges are brighter.
 • v23.21: Early pacing: manual click/hold Sidearm shots deal 40% damage (CFG.clickMult); the Sidearm fired ~6.7 shots/s against ~1/s for idle weapons, making click-only play about 6x faster to W100 than a balanced build. Auto-Reticle drone shots are unchanged.
 • v23.20: Pacing pass 3 (late game): Global Gold is reduced by 10^(-0.05) per Realm above R5 (about x0.5 at R11, x0.05 at R31), and the late-wave HP slope per Realm is eased (0.005 -> 0.0035 per Realm) so each Realm has more waves. Knobs: CFG.goldRealm, CFG.goldRealmFrom, CFG.hpRealm. Early Realms are unchanged.
 • v23.19: Astral Bank % reserve for Auto-Spend/Auto-Allocate; Auto-Climb Void Corruption toggle; Doctrines now trade a strength for a drawback (Artillerist/Beastmaster/Chronomancer rebalanced, +Core, +Pet slot, skill cooldown, gold) with a 15s realignment cooldown; stale Minify/Dimension tooltips fixed.
