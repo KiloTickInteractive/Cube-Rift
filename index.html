@@ -206,6 +206,15 @@ body.view-pets #c{max-height:33dvh!important;min-height:175px!important;width:mi
 .chal-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .chal-bar{height:4px;background:var(--border);border-radius:999px;overflow:hidden}.chal-bar i{display:block;height:100%;background:#7ee2a0}
 .chal-grid .card button{margin:auto 0 0!important;border-radius:999px;text-align:center;font-weight:700;padding:4px 10px!important}
+
+/* v23.22 unified look: shared radius/border/pill rules */
+.pet-card,.pet-grid2 .pet-card{border-radius:10px!important;border-color:#1e293b;background:#0f1626}
+.pet-card.sel,.pet-grid2 .pet-card.sel{border-color:#7ee2a0;background:#18231f}
+.pet-card .inline button{font-size:11px!important;min-height:28px!important;border-radius:999px!important}
+.chal-tabs button{padding:4px 12px;font-weight:400;font-size:12.5px}
+.splitchip{border-radius:999px;border-color:#1e293b;background:#0f1626;padding:4px 10px;text-align:center}
+.wcard{border-radius:10px;border-color:#1e293b;background:#0f1626}
+.wcard>b{display:block;font-size:14px;margin-bottom:2px}
 </style>
 </head><body>
 <div id="splash">
@@ -3296,12 +3305,12 @@ ${cubeUpg(uk)>=umx?'MAX':cUpgCost(u)+' CS'}`,()=>cubeUpg(uk)<umx&&(cubeObj().sha
 
 // Automation panel
 const AUTOS=[['autobuy','Auto-Buy'],['autochal','Auto-Boss'],['autofeed','Auto-Feed'],['autowarp','Auto-Warp'],['autogrowth','Growth'],['autolegacy','Legacy'],['autopet','Pets'],['autotemp','Temporal'],['autofrontier','Frontier'],['autoexp','Expeditions'],['autocharm','Pet Charms'],['autotree','Challenge Tree'],['autocore','Cores'],['autoresearch','Research'],['reticle','Auto-Reticle'],['autoastral','Astral Reset'],['autosing','Singularity'],['autooc','Overclock'],['autolaws','Reality Laws'],['autohyper','Hypercube']];
-const basicAutoBuy=()=>!A.k.autobuy&&(S.stats.warps||0)>=5;
+const basicAutoBuy=()=>!A.k.autobuy&&(S.stats.warps||0)>=3;
 const basicAutoFeed=()=>!A.k.autofeed&&S.maxWave>=250;
-const regAuto=k=>k==='autobuy'?(S.stats.warps||0)>=5:k==='autofeed'?S.maxWave>=250:k==='reticle'?S.maxWave>=1500:false;
+const regAuto=k=>k==='autobuy'?(S.stats.warps||0)>=3:k==='autofeed'?S.maxWave>=250:k==='reticle'?S.maxWave>=1500:false;
 const smartAuto=k=>k==='autobuy'?(regAuto('autobuy')&&!!A.k.autobuy):k==='autofeed'?(regAuto('autofeed')&&!!A.k.autofeed):k==='reticle'?(regAuto('reticle')&&!!A.k.drone2):!!A.k[k];
 const AUTO_TIPS={
- autobuy:()=>smartAuto('autobuy')?'Smart Auto-Buy: buys weapon levels every 1s. Unlocked by the Smart Auto-Buy Weapons Astral star.':'Regular Auto-Buy: buys weapon levels every 5s. Unlocked after 5 Time Warps. The Smart Astral star upgrades it to every 1s.',
+ autobuy:()=>smartAuto('autobuy')?'Smart Auto-Buy: buys weapon levels every 1s. Unlocked by the Smart Auto-Buy Weapons Astral star.':'Regular Auto-Buy: buys weapon levels every 5s. Unlocked after 3 Time Warps. The Smart Astral star upgrades it to every 1s.',
  autochal:()=>'Smart Auto-Challenge Boss: starts a boss when idle + pet DPS can secure the kill. Astral star only.',
  autofeed:()=>smartAuto('autofeed')?'Smart Auto-Feed: every 1s, tops deployed Arena and Frontier pets up to 1,000 fed, then spreads the rest evenly. Needs the Smart Auto-Feed Pets Astral star.':'Regular Auto-Feed: every 5s, splits Pet Cubes evenly across all owned pets. Unlocked at W250. The Smart Astral star upgrades it.',
  autowarp:()=>'Smart Auto-Time Warp: warps when farming stalls (120s), a boss escapes twice, or a first Legacy payout is ready. Astral star only.',
@@ -3426,7 +3435,7 @@ ${MILES.map(([l,t])=>`  Lv ${l}: ${t}`).join('\n')}
 • Toggle ⚡ Chrono Surge below the arena for 2× game speed and 2× Gold, Growth, and Pet Cube drops while active.`,`Lets you burn banked offline time in bursts for double speed and double loot.`],
 [50,'Weekly Anomaly & Achievement Codex',`• Weekly Void Anomaly: A rotating 7-day global buff (Solar Flare, Gilded Tide, Chrono Rift, Astral Surge, or Singularity Harvest) shown in Stats & Settings.
 • Achievement Codex: 200 milestone badges across waves, bosses, kills, warps, CP, stars, Realms, and Dimensions (+0.5% multiplicative dmg per badge, up to 2×).`,`Check Stats & Settings to leverage the active weekly buff and claim nearby badges.`],
-['regauto','Regular Automation (Early QoL)',`• Auto-Buy Weapons unlocks at 5 Warps (every 5s), Auto-Feed Pets at Wave 250 (every 5s), and the Auto-Reticle Drone Mk.I at Wave 1,500 (1 random shot/s).
+['regauto','Regular Automation (Early QoL)',`• Auto-Buy Weapons unlocks at 3 Warps (every 5s), Auto-Feed Pets at Wave 250 (every 5s), and the Auto-Reticle Drone Mk.I at Wave 1,500 (1 random shot/s).
 • Astral keystones upgrade them to Smart versions: Smart Auto-Buy and Auto-Feed run every 1s, and Reticle Mk.II targets by priority at 1.5/s with 50% Sidearm mods. Smart needs the Regular milestone first.`,`Cheap early quality of life that the Astral tree later upgrades.`],
 [100,'Time Warp & Artifacts',`• From Wave 100, bosses bank pending Legacy Cubes (+1 per 20 waves past 100).
 • Time Warp (W101+) resets wave, gold, and weapon levels, pays out pending Legacy (+10% permanent dmg per cycle Legacy), and rerolls weapon colors.
@@ -3479,7 +3488,7 @@ ${PERKS.map((p,i)=>`• ${CFG.weapons[i].n} (maxed): ${p(99)}`).join('\n')}`,`Ke
 • Feed them to any owned pet to multiply its Arena/Frontier DPS and strengthen its active Pet Aura.`,`Turns blue cube drops into permanent pet DPS and global aura buffs.`],
 ['temporal','Temporal Cubes',`• Temporal Cubes generate every minute, both online and offline.
 • From Wave 150, spend them on Pet Gacha rolls (for new pets and duplicate Star Ranks) and permanent Temporal upgrades; from Wave 1,500, divert them into the Research Lab.`,`Your primary offline progression currency—saving them early accelerates your Wave 150 pet spike.`]];
-const FIRST={regauto:['Regular Auto-Buy (5 Warps)',()=>(S.stats.warps||0)>=5],surge:['First offline Chrono Surge',()=>S.surgeBank>0],growth:['First Growth Cube',()=>S.growth>0],pet:['First Pet Cube',()=>S.petCubes>0],temporal:['First Temporal Cube',()=>S.temporal>=1],auto:['First automation keystone',()=>autoOpen()],10000:['1.00e100 HP (~Wave 17,800+)',()=>(S.realm||0)>=1||(S.singularity||0)>0||hpAt(S.wave)>=1e100],30000:['Realm R30',()=>hypercubeOpen()]};
+const FIRST={regauto:['Regular Auto-Buy (3 Warps)',()=>(S.stats.warps||0)>=3],surge:['First offline Chrono Surge',()=>S.surgeBank>0],growth:['First Growth Cube',()=>S.growth>0],pet:['First Pet Cube',()=>S.petCubes>0],temporal:['First Temporal Cube',()=>S.temporal>=1],auto:['First automation keystone',()=>autoOpen()],10000:['1.00e100 HP (~Wave 17,800+)',()=>(S.realm||0)>=1||(S.singularity||0)>0||hpAt(S.wave)>=1e100],30000:['Realm R30',()=>hypercubeOpen()]};
 const guideOpen=w=>w===30000?hypercubeOpen():w===5000?(S.maxWave>=5000):w===201?(S.maxWave>=200):FIRST[w]?!!S.tipsSeen[w]||FIRST[w][1]():S.maxWave>=w;
 const MASTERS=[
 ['combat','Combat, Weapons & Skills','Matching weapon colors to cube armor, chaining active skills, and hitting weapon level breakpoints drive your raw DPS.',[1,3,25,1000]],
@@ -3572,7 +3581,7 @@ head('Save Manager',panel.stats);
 
 head('Changelog (v23.22)',panel.stats,false);
 {const cl=el('div',box,'pet-stats',`v23
-• v23.22: System Guides regrouped into 10 master guides; chapters appear in place as systems unlock, with ● UPDATED chips and ● NEW chapter markers.
+• v23.22: Regular Auto-Buy now unlocks after 3 Time Warps (was 5). System Guides regrouped into 10 master guides; chapters appear in place as systems unlock, with ● UPDATED chips and ● NEW chapter markers. Unified look: pet cards, Challenge sub-tabs, Pacing Splits chips and weapon cards share one radius, border and pill style; tab NEW badges are brighter.
 • v23.21: Early pacing: manual click/hold Sidearm shots deal 40% damage (CFG.clickMult); the Sidearm fired ~6.7 shots/s against ~1/s for idle weapons, making click-only play about 6x faster to W100 than a balanced build. Auto-Reticle drone shots are unchanged.
 • v23.20: Pacing pass 3 (late game): Global Gold is reduced by 10^(-0.05) per Realm above R5 (about x0.5 at R11, x0.05 at R31), and the late-wave HP slope per Realm is eased (0.005 -> 0.0035 per Realm) so each Realm has more waves. Knobs: CFG.goldRealm, CFG.goldRealmFrom, CFG.hpRealm. Early Realms are unchanged.
 • v23.19: Astral Bank % reserve for Auto-Spend/Auto-Allocate; Auto-Climb Void Corruption toggle; Doctrines now trade a strength for a drawback (Artillerist/Beastmaster/Chronomancer rebalanced, +Core, +Pet slot, skill cooldown, gold) with a 15s realignment cooldown; stale Minify/Dimension tooltips fixed.
