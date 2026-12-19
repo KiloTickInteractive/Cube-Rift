@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v23.56</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v23.65</title>
 <style>
 body{margin:0;background:#10131c;color:#e8ecf5;font:14px system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px;padding:10px}
 #left{flex:2 1 460px}#side{order:-1;flex:1 1 300px;max-height:96vh;overflow:auto}
@@ -85,6 +85,7 @@ html,body{height:100dvh;box-sizing:border-box;padding:6px;overflow:hidden}
 #hud{height:auto!important;min-height:50px!important;max-height:none!important;overflow:visible!important;flex-wrap:wrap!important;align-content:center!important;gap:3px 5px!important}
 #hud .hpill{padding:1px 6px;font-size:11px}
 #hud .hpill.goal{border-color:#fde047;color:#fde047;background:#1e1b0d;cursor:pointer}
+#hud .hpill.warpn{border-color:#c084fc;color:#e9d5ff;background:#2a1240;cursor:pointer;animation:wnPulse 1.8s ease-in-out infinite}@keyframes wnPulse{50%{box-shadow:0 0 8px #c084fc}}@media (prefers-reduced-motion:reduce){#hud .hpill.warpn{animation:none}}
 #c{flex:0 0 auto!important;min-height:220px;width:min(760px,100%,calc((100dvh - 256px) * 1.6))!important;max-width:min(760px,100%)!important;max-height:calc(100dvh - 256px)!important;height:auto!important;aspect-ratio:800/500!important}
 #actbar,#surgebar,#corrbar{max-width:min(760px,100%)!important;margin:4px auto 0!important;display:flex;flex-wrap:nowrap!important;gap:4px!important;align-items:center!important}
 #actbar{height:30px!important;min-height:30px!important;max-height:30px!important;overflow:hidden!important}
@@ -219,7 +220,7 @@ body.view-pets #c{max-height:33dvh!important;min-height:175px!important;width:mi
 .splitchip{border-radius:999px;border-color:#1e293b;background:#0f1626;padding:4px 10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .splitgrid{grid-template-columns:repeat(auto-fill,minmax(178px,1fr))!important}
 #corrbar button{white-space:nowrap}
-@media(max-width:900px){#corrbar{flex-wrap:wrap!important;justify-content:center}#corrbar span{flex:1 1 100%;text-align:center;font-size:12px}#hud{display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:max-content;justify-content:start!important;overflow-x:auto!important;overflow-y:hidden!important;height:auto!important;min-height:0!important;max-height:none!important;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent);padding-bottom:2px}#hud::-webkit-scrollbar{display:none}#hud .ver{display:none}#hud .hp-wave{order:-3}#hud .hp-gold{order:-2}#hud .goal{order:-1}#hud .hpill{font-size:11px!important;padding:1px 6px!important}#guideModal{left:8px;right:8px;bottom:8px;max-width:none;max-height:38vh;font-size:12px;padding:8px 10px}#guideModal b{font-size:13px}}
+@media(max-width:900px){#corrbar{flex-wrap:wrap!important;justify-content:center}#corrbar span{flex:1 1 100%;text-align:center;font-size:12px}#hud{display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:max-content;justify-content:start!important;overflow-x:auto!important;overflow-y:hidden!important;height:auto!important;min-height:0!important;max-height:none!important;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent);padding-bottom:2px}#hud::-webkit-scrollbar{display:none}#hud .ver{display:none}#hud .hp-wave{order:-3}#hud .hp-gold{order:-2}#hud .goal{order:-1}#hud .warpn{order:-1}#hud .hpill{font-size:11px!important;padding:1px 6px!important}#guideModal{left:8px;right:8px;bottom:8px;max-width:none;max-height:38vh;font-size:12px;padding:8px 10px}#guideModal b{font-size:13px}}
 .wcard{border-radius:10px;border-color:#1e293b;background:#0f1626}
 .wcard>b{display:block;font-size:14px;margin-bottom:2px}
 .wrul{margin-top:5px}.wr-bar{position:relative;height:10px;border-radius:5px;background:#0b1120;border:1px solid #243049;margin:4px 2px 14px}
@@ -237,12 +238,22 @@ body.view-pets #c{max-height:33dvh!important;min-height:175px!important;width:mi
 .slotcard{border-radius:10px;margin:6px 0}.slotcard.act{border-color:#22c55e}.slotcard>b{display:block}
 button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent,#38bdf8)!important;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+#guideModal.wn{max-height:86vh;max-height:86dvh;overflow-y:auto}#guideModal.wn li b{display:inline}
+
+/* v23.60 HUD grid: fixed cells, stable order */
+#hud .hpill{overflow:hidden;text-overflow:ellipsis;text-align:center;min-width:0;box-sizing:border-box}
+#hud .hpill.off{opacity:.45}
+@media(min-width:901px){#hud{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:4px 6px!important;align-content:start!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}#hud .hpill.w2{grid-column:span 2}}
+@media(max-width:900px){#hud{grid-auto-columns:112px!important;grid-auto-flow:column dense!important}#hud .hpill.w2{grid-column:span 2}}
+
+/* v23.65: only the panels area may shrink; HUD, tabs and banners keep their height */
+#left>*:not(#panels){flex-shrink:0}#panels{min-height:240px}#guideModal:not(.wide){max-height:30vh;overflow:auto}
 </style>
 </head><body>
 <div id="splash">
   <canvas id="splashCv" width="140" height="140"></canvas>
   <h1>CUBE RIFT</h1>
-  <div class="sp-ver">VERSION v23.56</div>
+  <div class="sp-ver">VERSION v23.65</div>
   <div id="splashBarWrap"><div id="splashBar"></div></div>
   <div id="splashStatus">18% · Loading Save & Theme...</div>
   <button id="splashEnter" disabled>Enter Cube Rift</button>
@@ -297,7 +308,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 <div id="side"></div>
 <div id="saver" hidden style="position:fixed;inset:0;z-index:20;background:#03050a;color:#94a3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;user-select:none;cursor:pointer">
 <div id="saverBox" style="border:1px solid #1e293b;background:#090d16;border-radius:12px;padding:18px 24px;box-sizing:border-box;min-width:min(290px,92vw);max-width:92vw;overflow-wrap:anywhere;text-align:center;box-shadow:0 0 40px rgba(56,189,248,0.08)">
-<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v23.56 · POWER-SAVE SCREENSAVER</div>
+<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v23.65 · POWER-SAVE SCREENSAVER</div>
 <div id="saverLive" style="font-size:13px;line-height:1.7;color:#e2e8f0;font-variant-numeric:tabular-nums"></div>
 <div style="margin-top:10px;font-size:11px;color:#64748b">100% Live Web Worker Simulation Active · Click or press any key to wake</div>
 </div></div>
@@ -344,7 +355,7 @@ const rollTypes2=t1=>t1.map(t=>pick(Object.keys(TYPES).filter(k=>k!==t)));
 const CORECOLS=['crimson','azure','emerald','violet'],RULES=['match','prismatic','mono','custom'];
 const defRules=()=>['match','mono','prismatic','custom'].map(r=>({r,c:['crimson','azure']}));
 const KB_RE=/^(Space|Key[A-Z]|Digit[0-9]|Numpad[0-9]|F([1-9]|1[0-2]))$/,KB_DEF=()=>({fire:'Space',all:'KeyQ',farm:'KeyF',boss:'KeyB',saver:'KeyZ',s1:'Digit1',s2:'Digit2',s3:'Digit3',s4:'Digit4'});
-const fresh=()=>{const t1=rollTypes();return {hotkeysOn:true,stickyMods:false,keybinds:KB_DEF(),autoChalCycle:false,coreRules:defRules(),preBossCores:null,autoSkill:'off',autoSkillMask:[true,true,true,true],skillMastery:[0,0,0,0],surgeBank:0,surgeOn:false,corr:0,corrMax:0,skCd:[0,0,0,0],runTime:0,bossesKilled:0,gold:0,wave:1,lv:[1,0,0,0,0,0,0],gl:[0,0,0,0,0,0,0],growth:0,legacy:0,legacyTotal:0,legacyPending:0,momLegacy:0,art:{},farm:false,mod:{},dup:{},eq:[[],[],[],[],[],[],[]],temporal:0,tl:{},last:Date.now(),checked:0,wType:t1,wType2:rollTypes2(t1),buyMode:'1',petCubes:0,petRank:{spark:1},petFed:{},petDup:{},petActive:['spark'],petSel:'spark',view:'rift',fpsMode:'vsync',resScale:'auto',uiScale:'100',notation:'sci',fxLevel:(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}catch(e){return 'full'}})(),cosmicFx:(()=>{try{return !matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return true}})(),saverIdleMin:0,touchInfo:false,maxWave:1,fMaxStage:1,astralTotal:0,seen:{rift:1,stats:1},tipsSeen:{},presets:[null,null,null,null],activePreset:null,preBossActive:null,growthMode:'1',confirmExt:false,mutUp:{},autoSwap:false,preBossPreset:null,chalProgress:Array(10).fill(0),activeChal:null,chalNodes:{},cpAlloc:{off:0,gold:0,cube:0},cpMode:'flat',cpPct:{off:34,gold:33,cube:33},splits:{},splitMix:{},liveGps:{k:0,at:0},codexGot:{},fSigils:0,fSigilsLife:0,fRebirths:0,fSigUp:{},fAutoRebirth:false,cycleSplits:{},cycleStartPlay:0,chalBestWave:Array(10).fill(1),faceChalProgress:Array(6).fill(0),faceChalBestWave:Array(6).fill(1),cores:{},wCores:[[],[],[],[],[],[],[]],stats:{},petFrontier:[],fStage:1,fFarm:false,shards:0,fShop:{},petXp:{},petLv:{},astralCubes:0,nodes:[],auto:{},unlockedAutos:{},unlockedNodeIds:[],research:{},resProg:{},resActive:[],astralSpec:'balanced',autoAstralSpec:false,autoReticle:false,autoMinify:false,autoMinifyMode:'',minJump:1,autoAvatar:false,mapHoverTips:true,lastBackup:Date.now(),realm:0,singularity:0,singUpg:{might:0,echo:0,bounty:0},dim:0,dimShards:0,maxDim:0,totalDims:0,dimLaws:{vanguard:0,blitz:0,echo:0,bounty:0,anchor:0,siphon:0},doctrine:'none',astralBankPct:0,autoCorr:false,docCd:0,theme:'tactical',titanRelics:0,relicMastery:0,resetLogs:{warp:[],astral:[],dim:[],minify:[],face:[]},titansKilled:0,artOC:{},gauntletBest:0,customTheme:{bg:'#0b0f19',panel:'#111827',card:'#172033',accent:'#38bdf8',fg:'#f8fafc'},petAsc:{},petExp:[],petCharms:{},petCharmEq:{},expSeed:1,fAutoPush:false,fAutoTac:false,fBless:null,fBlessStages:0,fTacCd:[0,0,0],landmarks:{},faceBestWave:[1,1,1,1,1,1],cube:{face:0,best:[0,0,0,0,0,0],shards:0,essence:0,upg:{mom:0,mem:0,av:0,res:0,con:0},cos:0,revealed:false,shiftStart:0,depth:0}}};
+const fresh=()=>{const t1=rollTypes();return {hotkeysOn:true,stickyMods:false,keybinds:KB_DEF(),autoChalCycle:false,coreRules:defRules(),preBossCores:null,autoSkill:'off',autoSkillMask:[true,true,true,true],skillMastery:[0,0,0,0],surgeBank:0,surgeOn:false,corr:0,corrMax:0,skCd:[0,0,0,0],runTime:0,bossesKilled:0,gold:0,wave:1,lv:[1,0,0,0,0,0,0],gl:[0,0,0,0,0,0,0],growth:0,legacy:0,legacyTotal:0,legacyPending:0,momLegacy:0,art:{},farm:false,mod:{},dup:{},eq:[[],[],[],[],[],[],[]],temporal:0,tl:{},last:Date.now(),checked:0,wType:t1,wType2:rollTypes2(t1),buyMode:'1',petCubes:0,petRank:{spark:1},petFed:{},petDup:{},petActive:['spark'],petSel:'spark',view:'rift',fpsMode:'vsync',resScale:'auto',uiScale:'100',notation:'sci',fxLevel:(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}catch(e){return 'full'}})(),cosmicFx:(()=>{try{return !matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return true}})(),saverIdleMin:0,touchInfo:false,maxWave:1,fMaxStage:1,astralTotal:0,seen:{rift:1,stats:1},tipsSeen:{},seenVer:'',hudSeen:{},presets:[null,null,null,null],activePreset:null,preBossActive:null,growthMode:'1',confirmExt:false,mutUp:{},autoSwap:false,preBossPreset:null,chalProgress:Array(10).fill(0),activeChal:null,chalNodes:{},cpAlloc:{off:0,gold:0,cube:0},cpMode:'flat',cpPct:{off:34,gold:33,cube:33},splits:{},splitMix:{},liveGps:{k:0,at:0},codexGot:{},fSigils:0,fSigilsLife:0,fRebirths:0,fSigUp:{},fAutoRebirth:false,cycleSplits:{},cycleStartPlay:0,chalBestWave:Array(10).fill(1),faceChalProgress:Array(6).fill(0),faceChalBestWave:Array(6).fill(1),cores:{},wCores:[[],[],[],[],[],[],[]],stats:{},petFrontier:[],fStage:1,fFarm:false,shards:0,fShop:{},petXp:{},petLv:{},astralCubes:0,nodes:[],auto:{},unlockedAutos:{},unlockedNodeIds:[],research:{},resProg:{},resActive:[],astralSpec:'balanced',autoAstralSpec:false,autoReticle:false,autoMinify:false,autoMinifyMode:'',minJump:1,autoAvatar:false,mapHoverTips:true,lastBackup:Date.now(),realm:0,singularity:0,singUpg:{might:0,echo:0,bounty:0},dim:0,dimShards:0,maxDim:0,totalDims:0,dimLaws:{vanguard:0,blitz:0,echo:0,bounty:0,anchor:0,siphon:0},doctrine:'none',astralBankPct:0,autoCorr:false,docCd:0,theme:'tactical',titanRelics:0,relicMastery:0,resetLogs:{warp:[],astral:[],dim:[],minify:[],face:[]},titansKilled:0,artOC:{},gauntletBest:0,customTheme:{bg:'#0b0f19',panel:'#111827',card:'#172033',accent:'#38bdf8',fg:'#f8fafc'},petAsc:{},petExp:[],petCharms:{},petCharmEq:{},expSeed:1,fAutoPush:false,fAutoTac:false,fBless:null,fBlessStages:0,fTacCd:[0,0,0],landmarks:{},faceBestWave:[1,1,1,1,1,1],cube:{face:0,best:[0,0,0,0,0,0],shards:0,essence:0,upg:{mom:0,mem:0,av:0,res:0,con:0},cos:0,revealed:false,shiftStart:0,depth:0}}};
 // ---- Temporal Research Lab data: key, name, max level, base cost, growth, description ----
 const RES=[['compress','Wave Compression',10,150,1.65,'Boss every 10 - floor(Lv/2) waves, +10% wave-skip bonus per level'],
 ['battery','Chrono Capacitor',10,120,1.60,'+12h offline cap (max 7 days) and +1.5% offline efficiency per level'],
@@ -388,6 +399,7 @@ function mergeSave(base,d){
   else if(k==='cpPct'&&isObj(b)){const q={};let ok=true,sm=0;for(const ck of ['off','gold','cube']){if(!fin(b[ck])||b[ck]<0||b[ck]>100){ok=false;break}q[ck]=Math.floor(b[ck]);sm+=q[ck]}if(ok&&sm===100)base.cpPct=q}
   else if(k==='customTheme'&&isObj(b)){for(const ck of ['bg','panel','card','accent','fg'])if(typeof b[ck]==='string'&&/^#[0-9a-fA-F]{6}$/.test(b[ck]))base.customTheme[ck]=b[ck]}
   else if(k==='wCores'){if(Array.isArray(b)&&b.length===7&&b.every(x=>Array.isArray(x)&&x.length<=3&&x.every(q=>q===''||CORE_RE.test(q))))base.wCores=b}
+  else if(k==='splitMix'){if(isObj(b))for(const w of Object.keys(b)){const v=b[w];if(Array.isArray(v)&&v.length===3&&v.every(x=>fin(x)&&x>=0))base.splitMix[w]=v.map(Math.round)}}
   else if(k==='resetLogs'){if(isObj(b))for(const t of ['warp','astral','dim','minify','face'])if(Array.isArray(b[t]))base.resetLogs[t]=b[t].filter(e=>Array.isArray(e)&&e.length===5&&e.every(fin)).slice(-10)}
   else if(k==='petActive'||k==='petFrontier'){if(Array.isArray(b))base[k]=b.filter(x=>typeof x==='string')}
  else if(k==='keybinds'){if(isObj(b)){const kb=KB_DEF(),def=KB_DEF(),used=new Set();for(const a of Object.keys(def)){const c=b[a];if(typeof c==='string'&&KB_RE.test(c)&&!used.has(c)){kb[a]=c;used.add(c)}}const u2=new Set(Object.values(kb));if(u2.size===Object.keys(kb).length)base.keybinds=kb}}
@@ -652,7 +664,7 @@ const docTemp=()=>S.doctrine==='chronomancer'?dS(1.75):1;
 const docLeg=()=>S.doctrine==='chronomancer'?dS(1.50):1;
 const docCdRed=()=>S.doctrine==='chronomancer'?Math.min(0.40,0.20*(1+DG.doc*dimN())):0;
 const docGold=()=>S.doctrine==='chronomancer'?0.75:1;
-const dimGate=()=>3000+800*(S.dim||0);
+const dimGate=()=>3000+400*(S.dim||0);
 const MIN_MODES=['off','instant','afterDim'],MIN_LABEL={off:'OFF',instant:'Instant',afterDim:'Dim-First'};
 const minMode=()=>!A.k.autominify?'off':(S.autoMinifyMode||(S.autoMinify?'instant':'off'));
 let _minHoldT=0,_minGateT=0;
@@ -683,7 +695,7 @@ const singMight=()=>1.25**singLv('might');
 const singEcho=()=>1+0.25*singLv('echo');
 const singBounty=()=>1+0.25*singLv('bounty');
 const MAX_REALM=33,maxRealm=()=>faceMastery(5,2)?34:MAX_REALM,realmGate=()=>Math.min(1e300,10**(100+6*(S.realm||0)));
-const reqDimForRealm=R=>R>=10?Math.floor(R/3):0,
+const reqDimForRealm=R=>R>=10?Math.floor(R/4):0,
  canMinify=()=>!S.activeChal&&(S.realm||0)<maxRealm()&&(S.dim||0)>=reqDimForRealm(S.realm||0)&&logHpAt(S.wave)>=100+6*(S.realm||0)-1e-9;
 const minifyJump=()=>canMinify()?1:0; // v23.18: no Realm skipping, one Realm per Minify
 const minifyGain=()=>{if(!canMinify())return 0;const j=minifyJump(),r0=S.realm||0,mult=(1+0.15*(A.k.singularityLattice||0))*(1+0.50*cubeUpg('con'))*(1+0.05*rl('hyperCompress'))*(faceMastery(5,0)?2.5:1)*dimBounty();let tot=0;for(let s=0;s<j;s++){const r=r0+s;tot+=Math.max(1,Math.floor((Math.floor(logHpAt(S.wave)-(99+6*r))+r+1+(r===0?1:0))*mult))}return tot};
@@ -898,7 +910,7 @@ function drawAvatarAndCube(){
   if(faceMastery(0,2)){g.strokeStyle='#fde047';g.lineWidth=2;g.beginPath();g.arc(ax,ay-20,7,0,7);g.stroke()}
   if(conqueredFaces()>=6){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(ax,ay,21,0,7);g.stroke()}
   g.fillStyle='#fff';g.font='bold 8.5px system-ui';g.textAlign='center';
-  g.fillText(`AV L${avatarLv()}`,ax,ay+23);
+  g.fillText(`AV Lv ${avatarLv()}`,ax,ay+23);
   g.restore();
  }
 }
@@ -943,7 +955,7 @@ const WRAIL=[
 ];
 const MX=i=>{const r=WRAIL[i]||WRAIL[0];return r.axis==='x'?Math.max(58,Math.min(742,r.base+Math.sin(spin*r.spd+r.ph)*r.amp)):r.fixed};
 const MY=i=>{const r=WRAIL[i]||WRAIL[0];return r.axis==='y'?Math.max(44,Math.min(456,r.base+Math.sin(spin*r.spd+r.ph)*r.amp)):r.fixed};
-let lastIn=Date.now();['pointerdown','keydown','wheel','touchstart','pointermove'].forEach(e=>addEventListener(e,()=>{lastIn=Date.now()},{passive:true,capture:true}));let _lkK=-1,_lkT=0,wStallT=0,wStallBest=0,wStallRT=0,autoT=0,farmT=0,skip=0,bossFails=0,lastRatio=0,lastBossKill=false;
+let lastIn=Date.now();['pointerdown','keydown','wheel','touchstart','pointermove'].forEach(e=>addEventListener(e,()=>{lastIn=Date.now()},{passive:true,capture:true}));let _lkK=-1,_lkT=0,wStallT=0,wStallBest=0,wStallRT=0,autoT=0,farmT=0,brArm=false,brDps=0,skip=0,bossFails=0,lastRatio=0,lastBossKill=false;
 const LANDMARKS=[[4000,'Shattered Horizon',25,4],[7500,'Singularity Vein',60,5],[11000,'Abyssal Crown',140,6],[14000,'Pre-Minification Nexus',300,7]];
 const landmarkBonus=()=>1+0.10*Object.keys(S.landmarks||{}).length;
 function checkLandmarks(){
@@ -953,7 +965,7 @@ function checkLandmarks(){
    S.landmarks[w]=1;S.astralCubes+=ast;S.astralTotal+=ast;
    const t=pick(CORETYPES),k=t+'_'+tier;S.cores[k]=(S.cores[k]||0)+1;coreNew=true;
    floatText(400,48,`✦ LANDMARK: ${name}!`,'#fde047',2.6);
-   say(`🌌 Void Landmark Reached (W${w} ${name}): +${ast} Astral Cubes, +1 ${CORE[t].n} T${tier} Core, & +10% permanent Overkill/Drop Surge!`);
+   say(`🌌 Void Landmark Reached (W${fmtW(w)} ${name}): +${ast} Astral Cubes, +1 ${CORE[t].n} T${tier} Core, & +10% permanent Overkill/Drop Surge!`);
   }
  }
 }
@@ -1254,7 +1266,7 @@ function step(dt){
  if(S.activeChal&&cleared()){chalCleared();return}
  if(!alive().length){if(!(S.farm&&!isBoss())){overkillSkip();if(skip>0)skipRewards(S.wave+1,skip);S.wave+=1+skip;bossFails=0}skip=0;lastRatio=0;spawn()}
  else if(false&&bossLeft>0&&bossSecs()-bossLeft>=15&&warpReady())timeWarp();
- else if(bossLeft>0&&planarAnchorT<=0){bossLeft-=dt;if(bossLeft<=0){if(cleared()){bossLeft=0}else{stat('bossEsc');bossFails++;if(S.autoCorr&&S.corr>S.corrMax)S.corr=Math.max(minFaceCorr(),S.corrMax);S.wave--;S.farm=true;spawn();say('Boss escaped. Farming the previous wave. Press Challenge boss when ready.');if(warpReady())timeWarp()}}}
+ else if(bossLeft>0&&planarAnchorT<=0){bossLeft-=dt;if(bossLeft<=0){if(cleared()){bossLeft=0}else{stat('bossEsc');bossFails++;brArm=true;brDps=idleDPS()+petDPS();if(S.autoCorr&&S.corr>S.corrMax)S.corr=Math.max(minFaceCorr(),S.corrMax);S.wave--;S.farm=true;spawn();say('Boss escaped. Farming the previous wave. Press Challenge boss when ready (it also retries on its own every 2 min once your DPS has grown).');if(warpReady())timeWarp()}}}
 }
 function badge(x,y,type){g.fillStyle='rgba(9,13,22,0.92)';g.fillRect(x-8,y-8,16,16);g.strokeStyle=TYPES[type].c;g.lineWidth=1.5;g.strokeRect(x-8,y-8,16,16);g.fillStyle=TYPES[type].c;g.fillText(TYPES[type].t,x,y+4)}
 function cubeShell(c,col){const x=c.x-c.s/2,y=c.y-c.s/2,fillH=c.s*Math.max(0,c.hp/c.max),top=y+c.s-fillH;
@@ -1309,7 +1321,7 @@ const STAT={dmg:[.02,'Damage'],gold:[.02,'Gold'],fire:[.005,'Fire Rate'],crit:[.
 const ARMSTAT={pet:['pet','drop','dmg'],weapon:['dmg','fire','crit'],auto:['gold','drop','legacy','offEff']};
 const BRIDGE=[['soul','Soulbound Arsenal','weapon damage per total Pet Star Rank (1.5% with all 10)'],['kinetic','Kinetic Recycler','fire rate per 1,000 weapon levels (1% with all 10)'],['shepherd','Astral Shepherd','bonus Growth/Pet Cubes per 100 waves skipped'],['heart','Constellation Heart','boosts all minor stars by allocated node count']];
 const KEYS={
- autobuy:'Smart Auto-Buy Weapons: upgrades the Regular Auto-Buy (3 Time Warps) from every 5s to every 1s',
+ autobuy:'Smart Auto-Buy Weapons: upgrades the Regular Auto-Buy (first Time Warp) to every 1s',
  autochal:'Smart Auto-Challenge Boss: automatically challenges bosses when idle + pet DPS can secure the kill',
  slot:'Twin Bond / Pack Leader: +1 active Arena Pet slot (up to 5 base)',
  autofeed:'Smart Auto-Feed Pets: upgrades the Regular Auto-Feed (W250) to keep deployed pets at 1,000 fed, then spread evenly',
@@ -1840,6 +1852,9 @@ const startWave=()=>1+50*(A.k.vanguard||0)+100*dimLv('vanguard')+150*dimLv('anch
 const momentumWave=()=>{const fb=(S.faceBestWave&&S.faceBestWave[cubeFace()])||1,eff=(fb<=1&&(S.realm||0)>0&&S.faceBestWave)?Math.max(fb,Math.floor(0.5*Math.max(...S.faceBestWave))):fb;return Math.max(startWave(),Math.floor(((S.legacyTotal||0)<PACE.momLowLeg?PACE.momLow:PACE.momPct)*eff))};
 const warpAt=()=>Math.max(CFG.legacyFrom+1,startWave()+10);
 const canWarp=()=>!S.activeChal&&S.legacyPending>0&&(S.wave+(S.farm?1:0))>=warpAt();
+// HUD nudge: same signals Smart Auto-Time Warp uses; the first warp is nudged as soon as it is possible (pushing past W100 early pays no extra Legacy)
+const warpNudge=()=>!(A.k.autowarp&&S.auto.autowarp)&&canWarp()&&(!(S.stats.warps>0)||farmT>120||wStallT>120||bossFails>=2);
+let _wnArm=0;window.__warpNudge=()=>{if(!warpNudge())return;if(performance.now()-_wnArm<3000){_wnArm=0;timeWarp();ui();return}_wnArm=performance.now();ui()};
 function startRun(useMomentum=false,quiet=false){const baseW=useMomentum?momentumWave():startWave();const climbed=Math.max(0,(S.wave||1)-startWave());S.wave=baseW;if(useMomentum){SPLITS.forEach(w=>{if(w<=baseW&&S.cycleSplits[w]===undefined)S.cycleSplits[w]=-1});const l0=cycleLegacy();if(!quiet){if(baseW>1)skipRewards(1,baseW-1);S.momLegacy=cycleLegacy()-l0}}const n=S.bossesKilled>=3||S.runTime>=60?Math.floor(climbed/100)*(A.k.shepherd||0):0;S.growth+=n;S.petCubes+=n;S.runTime=0;S.bossesKilled=0;bossFails=0}
 const cycleLegacy=()=>S.legacyTotal+S.legacyPending;
 const astralMinWave=()=>Math.max(2000,momentumWave()+50);
@@ -1849,7 +1864,7 @@ const nextAstralLegacy=()=>{const n=astralGain()+1,m=singEcho()*(1.08**rl('astra
 function astralReset(){
  if(S.activeChal||!astralGain())return;if(S.preBossPreset)restorePre();
  logReset('astral');_minHoldT=_minGateT=0;const gain=astralGain();S.astralCubes+=gain;S.astralTotal+=gain;stat('astralLife',gain);const f=fresh();
- ['gold','farm','lv','legacy','legacyTotal','legacyPending','art','wType','wType2'].forEach(k=>S[k]=f[k]);const keepCorr=S.corr||0;startRun(true);bankMomentum();S.corr=Math.max(minFaceCorr(),Math.min(voidCap(),keepCorr));spawn();say(`Astral Reset complete (Momentum start: W${S.wave}).`);
+ ['gold','farm','lv','legacy','legacyTotal','legacyPending','art','wType','wType2'].forEach(k=>S[k]=f[k]);const keepCorr=S.corr||0;startRun(true);bankMomentum();S.corr=Math.max(minFaceCorr(),Math.min(voidCap(),keepCorr));spawn();say(`Astral Reset complete (Momentum start: W${fmtW(S.wave)}).`);
 }
 var CUBE_UPGS_G=null;
 let petHold={};let petPool=0,lastT=null,_aaHold=0,_agSpent={w:0,u:0,m:0,s:0};
@@ -1930,7 +1945,9 @@ function autoStep(dt){try{syncFaceBest()}catch(e){}
    if(dps*bossSecs()*0.5>=hpAt(bW)*CFG.bossHp*bC*tM*(ch(8)?3:1)*(1.12**nT)*(1.02**nT))setCorr(nT)}
  }
  sinkStep(on);
- if(smartAuto('autobuy')?on('autobuy'):(S.auto.autobuy&&regAuto('autobuy')&&(Math.floor(S.runTime)%5===0)))maxAll();
+ if(!smartAuto('autobuy')&&regAuto('autobuy')&&S.auto.autobuy===undefined){S.auto.autobuy=true;say('Regular Auto-Buy unlocked and switched on: it buys weapon levels every 10 s (every 5 s from 3 Time Warps). Toggle it in Automation.')}
+ if(smartAuto('autobuy')?on('autobuy'):(S.auto.autobuy&&regAuto('autobuy')&&(Math.floor(S.runTime)%((S.stats.warps||0)>=3?5:10)===0)))maxAll();
+ if(brArm){if(!S.farm||S.activeChal)brArm=false;else if(farmT>=120&&bossNext()){const d=idleDPS()+petDPS();if(d>brDps*1.02){brArm=false;S.farm=false;S.wave++;spawn();say('Boss retry: your DPS has grown since the escape, so the boss is challenged again.')}}}
  if(smartAuto('autofeed')?on('autofeed'):(S.auto.autofeed&&regAuto('autofeed')&&(Math.floor(S.runTime)%5===0))){if(S.petCubes){if(smartAuto('autofeed'))autoFeedSmart();else feedEven()}}
  if(on('autochal')&&bossNext()&&bossFails<2){const dps=idleDPS()+(ch(3)?0:petDPS());
   const bCnt=1+(S.realm||0),tMult=((S.realm||0)>=1&&(S.wave+1)%(bossEvery()*(cubeFace()===5?3:5))===0)?2.5:1;
@@ -2324,7 +2341,7 @@ function fStep(dt){
  petBeams=keepB;flashes=keepF;
  for(const L of [fBeams,fFlash])for(let j=L.length-1;j>=0;j--)if((L[j].t-=dt)<=0)L.splice(j,1);
  cap(fBeams);cap(fFlash);
- if(fBar<=0){S.fStage=Math.max(1,S.fStage-1);S.fFarm=true;fBroke=true;fReset();say('Squad Barrier broke. Farming stage '+S.fStage+'.')}
+ if(fBar<=0){S.fStage=Math.max(1,S.fStage-1);S.fFarm=true;fBroke=true;fReset();say('Squad Barrier broke. Farming stage '+fmtW(S.fStage)+'.')}
  else if(fSpawned>=10&&!fAlive().length)fClear();
 }
 const fOrbs=()=>(evo('orbit')?[0,Math.PI]:[0]).map(o=>({x:360+210*Math.cos(fOrb+o),y:240+100*Math.sin(fOrb+o)}));
@@ -2746,7 +2763,7 @@ setTimeout(()=>btns.forEach(o=>{try{if(o.label().startsWith('Buy All'))o.b.class
 function armBtn(key,label,can,act,warn='⚠️ Click again to confirm...'){return btn(()=>armedAt[key]>performance.now()?warn:label(),can,()=>{if(armedAt[key]>performance.now()){if(performance.now()>=(armedReadyAt[key]||0)){armedAt[key]=0;act()}}else{armedAt[key]=performance.now()+confirmMs();armedReadyAt[key]=performance.now()+350;setTimeout(ui,confirmMs()+100)}})}
 const TABS=[['rift','Rift Arena',1],['pets','Pets & Frontier',150],['mods','Loadouts & Mods',10],['chal','Challenges',300],['stats','Stats & Settings',1]];
 const req=v=>TABS.find(t=>t[0]===v)[2];
-const lockText=w=>`🔒 Undiscovered (Reach Wave ${w})`;
+const lockText=w=>`🔒 Undiscovered (Reach Wave ${fmtW(w)})`;
 const panel={};TABS.forEach(([k])=>{panel[k]=el('div',$('panels'))});
 const tabBtns=TABS.map(([k,n,w])=>{const b=el('button',$('views'),'',n);b.onclick=()=>{S.view=k;if(S.maxWave>=w)S.seen[k]=1;hover=null;showTip();save();ui()};return {b,k,w}});
 // section that stays locked until a wave is reached
@@ -2839,10 +2856,10 @@ const syncDrawers=()=>{
  if(typeof syncPrTabs==='function')syncPrTabs();
 };
 function drawer(key,title,pill,okFn=()=>true){
- const short=title.split(' ')[0].replace(/[^A-Za-z]/g,'');
+ const short={skmastery:'Mastery'}[key]||title.split(' ')[0].replace(/[^A-Za-z]/g,'');
  const b=el('button',wgBar,'subtab-btn');
  const tEl=el('span',b,'st-title',short);
- const pEl=el('span',b,'st-pill');
+ const pEl=el('span',b,'st-pill');b.title=title;
  b.onclick=()=>{setWgTab(key);ui()};
  const panel=el('div',wgWrap,'subpanel');
  wgPanels.push({key,btn:b,panel,ok:okFn});
@@ -3040,6 +3057,7 @@ const petRosterSide=el('div',$('side'));
    const c=el('div',chGrid,'card');
    const title=el('b',c,'');
    el('div',c,'pet-stats',chObj.d);
+   const nowEl=el('div',c,'pet-stats ok','');nowEl.hidden=true;
    const prevCh=box;box=c;
    const eqBtn=btn(()=>'Equip',()=>charmLv(chObj.k)>0&&!!S.petSel&&!!S.petRank[S.petSel],()=>{
     if(!S.petCharmEq)S.petCharmEq={};
@@ -3047,7 +3065,7 @@ const petRosterSide=el('div',$('side'));
    });
    eqBtn.style.marginTop='4px';
    box=prevCh;
-   return {chObj,c,title,eqBtn};
+   return {chObj,c,title,eqBtn,nowEl};
   });
 
   live.push(()=>{
@@ -3086,9 +3104,10 @@ const petRosterSide=el('div',$('side'));
    const selName=S.petSel&&PETS[S.petSel]?PETS[S.petSel].n:'None';
    const curEq=S.petSel&&S.petCharmEq?S.petCharmEq[S.petSel]:'';
    chSelInfo.textContent=`Selected Pet: ${selName} (click a pet in the roster to select) · Equipped Charm: ${curEq?PET_CHARMS.find(x=>x.k===curEq)?.n||'None':'None'}`;
-   charmCards.forEach(({chObj,c,title,eqBtn})=>{
+   charmCards.forEach(({chObj,c,title,eqBtn,nowEl})=>{
     const lv=charmLv(chObj.k),isEq=curEq===chObj.k;
     {const rar=CH_RAR[chObj.k],cap=rar?CH_CAP[rar]:10,rn=rar==='c'?'Common':rar==='r'?'Rare':rar==='e'?'Epic':'Unique',on=Object.keys(S.petCharmEq||{}).find(pid=>S.petCharmEq[pid]===chObj.k&&PETS[pid]);title.textContent=`🧿 ${chObj.n} ${lv>0?`[Lv ${lv}/${cap}]`:'(Locked)'} · ${rn}${on?` · on ${PETS[on].n}`:''}`}
+    {const nt=chObj.k==='leash'&&lv>0?`Now (Lv ${lv}): Arena power while away ${Math.round((0.5+0.05*lv)*100)}% · Expeditions ${Math.round(3*lv)}% faster (${Math.round((1-1/(1+0.03*lv))*100)}% shorter)`:'';nowEl.hidden=!nt;if(nowEl.textContent!==nt)nowEl.textContent=nt}
     c.style.opacity=lv>0?'1':'0.5';
     c.style.borderColor=isEq?'#7ee2a0':'';
     eqBtn.textContent=lv<=0?'Expedition Drop':isEq?`Unequip (${selName})`:`Equip on ${selName}`;
@@ -3125,7 +3144,7 @@ function startChal(c){
  const saved=JSON.parse(JSON.stringify(Object.fromEntries(RUN.map(k=>[k,S[k]]))));
  S.activeChal={c,t:chalProg(c),saved};const f=fresh();S.wave=Math.max(1,chalBest(c));S.gold=0; if(S.wave>1)S.gold=Math.max(S.gold,goldFor(hpAt(S.wave))*50*(ch(4,9)?0.25:1)); // resume seed so high-wave re-entries are playable
  S.lv=f.lv;S.farm=false;S.surgeOn=false;S.runTime=0;S.bossesKilled=0;skT=[0,0,0,0];planarAnchorT=0;dimCollapseT=0;avatarShots=0;mutBuffT=0;mutStacks=0;skip=0;bossFails=0;S.view='rift';spawn();
- say(`Challenge started at wave ${S.wave}. Your current run is stored and returns when you exit.`);
+ say(`Challenge started at wave ${fmtW(S.wave)}. Your current run is stored and returns when you exit.`);
 }
 function chalCleared(){
  const a=S.activeChal;if(!a)return;const mx=chalMax(a.c),blitzBonus=(lastRatio>=100&&a.t+2<=mx)?2:1;
@@ -3403,7 +3422,7 @@ ${rl(k)>=max?'MAX':`${fmt(S.resProg[k]||0)}/${fmt(resCost(k))} Temporal`}`,()=>r
  box=pEnd;
  const dw=el('div',pEnd);
  live.push(()=>{dw.hidden=!(((S.realm||0)>=2&&S.maxWave>=5000)||(S.dim||0)>0)});
- tipWrap(armBtn('dimshift',()=>canDimShift()?`🌀 Dimension Shift -> D${(S.dim||0)+1} (+${fmt(dimGain())} Dim Shards)`:`Dimension Shift (needs R2 & W${dimGate()} · now R${S.realm||0}, W${S.wave})`,canDimShift,dimShift,'⚠️ Click again to confirm Dimension Shift...'),()=>`Dimension Shift: Resets current run & Layer 1–2 currencies (keeps Realm, Singularity, Dimension Shards/Laws, Doctrine, Pets, Challenges & Cube Faces) for Dimension Shards to upgrade Reality Laws. Each Dimension: +${+(DG.slope*100*(1-0.3*gk('gravDamp'))).toFixed(3)}% HP growth per late wave and weaker off-colour hits, but +${DG.bounty*100}% Singularity Shards & Titan Relics and +${DG.doc*100}% Doctrine power.`);
+ tipWrap(armBtn('dimshift',()=>canDimShift()?`🌀 Dimension Shift -> D${(S.dim||0)+1} (+${fmt(dimGain())} Dim Shards)`:`Dimension Shift (needs R2 & W${fmtW(dimGate())} · now R${S.realm||0}, W${fmtW(S.wave)})`,canDimShift,dimShift,'⚠️ Click again to confirm Dimension Shift...'),()=>`Dimension Shift: Resets current run & Layer 1–2 currencies (keeps Realm, Singularity, Dimension Shards/Laws, Doctrine, Pets, Challenges & Cube Faces) for Dimension Shards to upgrade Reality Laws. Each Dimension: +${+(DG.slope*100*(1-0.3*gk('gravDamp'))).toFixed(3)}% HP growth per late wave and weaker off-colour hits, but +${DG.bounty*100}% Singularity Shards & Titan Relics and +${DG.doc*100}% Doctrine power.`);
  const docRow=el('div',dw,'grid2'),prevD=box;box=docRow;
  [['none','Balanced','Standard multipliers','No specialization bonus or penalty.'],['artillerist','Artillerist','+ ×2.00 Weapon, ×1.30 Fire, ×1.25 Cores | − Pets ×0.35, Auras ×0.70','Pros: Weapon damage ×2.00, Fire Rate ×1.30, socketed Core values ×1.25. Cons: net Pet damage ×0.35, Pet Auras ×0.70.'],['beastmaster','Beastmaster','+ ×2.75 Pet, ×1.35 Auras, +1 Slot | − Weapon ×0.40, Fire ×0.75','Pros: net Pet damage ×2.75, Pet Auras ×1.35, +1 Arena Pet slot. Cons: Weapon damage ×0.40, Fire Rate ×0.75.'],['chronomancer','Chronomancer','+ ×1.75 Temp, ×1.50 Legacy, −Skill CD | − Weapon ×0.65, Gold ×0.75','Pros: Temporal Cube generation ×1.75, Legacy drops ×1.50, skill cooldowns up to −40%. Cons: Weapon damage ×0.65, Gold ×0.75.']].forEach(([dk,dn,dd,dtip])=>{
   const b=tipWrap(btn(()=>`${dn}${S.doctrine===dk?' ✔':''}${S.doctrine!==dk&&(S.docCd||0)>0?` ⏳${Math.ceil(S.docCd)}s`:''}
@@ -3436,7 +3455,7 @@ ${desc} · ${fmt(singCost(u))} Singularity`,()=>(S.singularity||0)>=singCost(u),
  const autoMinBtn=tipWrap(btn(()=>`Auto-Minify World: ${MIN_LABEL[minMode()]}`,()=>(S.realm||0)>=1&&!!A.k.autominify,()=>{const n=MIN_MODES[(MIN_MODES.indexOf(minMode())+1)%3];S.autoMinifyMode=n;S.autoMinify=n!=='off';_minHoldT=_minGateT=0}),()=>'Automatically executes World Minification (Realm R -> R+1) whenever wave HP reaches 10^(100 + 6R). Click to cycle OFF / Instant / Dim-First. Dim-First (Realm R2+) holds Minification while you climb to the Dimension Shift wave, then waits 90s for you to shift before Minifying (10 min max hold).');
  live.push(()=>{autoMinBtn.hidden=(S.realm||0)<1||!A.k.autominify});
  const vgInfo=el('div',sw,'pet-stats');tipOn(vgInfo,()=>'Void Gauntlet (Realm R10+): Tracks your highest wave reached in R10+ and grants +0.1% permanent multiplicative Global Damage per wave.');
- live.push(()=>{const cur=Math.max(0,S.wave-1);if((S.realm||0)>=10&&cur>(S.gauntletBest||0))S.gauntletBest=cur;vgInfo.hidden=(S.realm||0)<10&&(S.gauntletBest||0)<1;vgInfo.textContent=`Void Gauntlet (R10+): Best W${S.gauntletBest||0} (+${((S.gauntletBest||0)*0.1).toFixed(1)}% Gauntlet Might)`});
+ live.push(()=>{const cur=Math.max(0,S.wave-1);if((S.realm||0)>=10&&cur>(S.gauntletBest||0))S.gauntletBest=cur;vgInfo.hidden=(S.realm||0)<10&&(S.gauntletBest||0)<1;vgInfo.textContent=`Void Gauntlet (R10+): Best W${fmtW(S.gauntletBest||0)} (+${((S.gauntletBest||0)*0.1).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})}% Gauntlet Might)`});
  const hcBox=el('div',pEnd);
  live.push(()=>{hcBox.hidden=!hypercubeOpen()});
  const hcHdr=el('div',hcBox,'pet-stats');
@@ -3482,12 +3501,12 @@ ${cubeUpg(uk)>=cuMax(u)?'MAX':cUpgCost(u)+' CS'}`,()=>cubeUpg(uk)<cuMax(u)&&(cub
 
 // Automation panel
 const AUTOS=[['autobuy','Auto-Buy'],['autochal','Auto-Boss'],['autofeed','Auto-Feed'],['autowarp','Auto-Warp'],['autogrowth','Growth'],['autolegacy','Legacy'],['autopet','Pets'],['autotemp','Temporal'],['autofrontier','Frontier'],['autoexp','Expeditions'],['autocharm','Pet Charms'],['autotree','Challenge Tree'],['autocore','Cores'],['autoresearch','Research'],['reticle','Auto-Reticle'],['autoastral','Astral Reset'],['autosing','Singularity'],['autooc','Overclock'],['autodim','Dim Shift'],['autominify','Auto-Minify'],['autolaws','Reality Laws'],['autohyper','Hypercube']];
-const basicAutoBuy=()=>!A.k.autobuy&&(S.stats.warps||0)>=3;
+const basicAutoBuy=()=>!A.k.autobuy&&(S.stats.warps||0)>=1;
 const basicAutoFeed=()=>!A.k.autofeed&&S.maxWave>=250;
-const regAuto=k=>k==='autobuy'?(S.stats.warps||0)>=3:k==='autofeed'?S.maxWave>=250:k==='reticle'?S.maxWave>=1500:false;
+const regAuto=k=>k==='autobuy'?(S.stats.warps||0)>=1:k==='autofeed'?S.maxWave>=250:k==='reticle'?S.maxWave>=1500:false;
 const smartAuto=k=>k==='autobuy'?!!A.k.autobuy:k==='autofeed'?!!A.k.autofeed:k==='reticle'?(regAuto('reticle')&&!!A.k.drone2):!!A.k[k];
 const AUTO_TIPS={
- autobuy:()=>smartAuto('autobuy')?'Smart Auto-Buy: buys weapon levels every 1s. Unlocked by the Smart Auto-Buy Weapons Astral star.':'Regular Auto-Buy: buys weapon levels every 5s. Unlocked after 3 Time Warps. The Smart Astral star upgrades it to every 1s.',
+ autobuy:()=>smartAuto('autobuy')?'Smart Auto-Buy: buys weapon levels every 1s. Unlocked by the Smart Auto-Buy Weapons Astral star.':'Regular Auto-Buy: buys weapon levels every 10s after your first Time Warp, every 5s from 3 Time Warps. The Smart Astral star upgrades it to every 1s.',
  autochal:()=>'Smart Auto-Challenge Boss: starts a boss when idle + pet DPS can secure the kill. Astral star only.',
  autofeed:()=>smartAuto('autofeed')?'Smart Auto-Feed: every 1s, tops deployed Arena and Frontier pets up to 1,000 fed, then spreads the rest evenly. Needs the Smart Auto-Feed Pets Astral star.':'Regular Auto-Feed: every 5s, splits Pet Cubes evenly across all owned pets. Unlocked at W250. The Smart Astral star upgrades it.',
  autowarp:()=>'Smart Auto-Time Warp: warps when farming stalls (120s), you make no new wave progress for 120s (boss or regular wave), a boss escapes twice, or a first Legacy payout is ready. Astral star only.',
@@ -3507,7 +3526,7 @@ const AUTO_TIPS={
  autooc:()=>'Auto-Overclock: spends Titan Relics on Artifact Overclock and Relic Mastery.',
  autolaws:()=>'Auto-Reality Laws: spends Dimension Shards on Reality Laws.',
  autominify:()=>'Auto-Minify World: click to cycle OFF / Instant / Dim-First. Instant Minifies as soon as the gate (and R10+ Dimension requirement) is met. Dim-First does not shift Dimensions itself: it holds Minify while you climb to the Dimension gate and waits 90s (10 min max hold; skipped at R25+). Pair with the separate Dim Shift chip for hands-off shifting. Unlocked by an Astral star after Auto-Dimension Shift.',
- autodim:()=>'Auto-Dimension Shift: shifts Dimension when the gate is open and you still need Dimensions to unlock Minify at R10+ (floor(R/3)). Never fires below R10 or once you have enough.',
+ autodim:()=>'Auto-Dimension Shift: shifts Dimension when the gate is open and you still need Dimensions to unlock Minify at R10+ (floor(R/4)). Never fires below R10 or once you have enough.',
  autohyper:()=>'Auto-Hypercube: buys the cheapest Cube Upgrade.'
 };
 const autoOpen=()=>!!A.k.autoskill||basicAutoBuy()||basicAutoFeed()||AUTOS.some(([k])=>A.k[k]);
@@ -3562,9 +3581,9 @@ head('Telemetry Vault',panel.stats);
  card('Peak Records',()=>[['Highest wave',fmtW(S.maxWave)],['Peak hit',fmt(S.stats.peak||0)],['Mutants destroyed',fmt(S.stats.mutants||0)],['Cubes destroyed',fmt(S.stats.kills||0)],['Max Corruption cleared',S.corrMax]]);
  card('Build Multipliers',()=>[['Global damage','×'+mx(dmgMult())],['Global gold','×'+mx(goldMult())],['Fire rate','×'+mx(fireMult())],['Drop rate','×'+mx(dropMult())],['Legacy damage','×'+mx(legacyDmg(S.legacyTotal))]]);
  {const c=el('div',grid,'card');c.style.gridColumn='1/-1';el('b',c,'','Pacing Splits (First Reached · All-Time)');const m=el('div',c,'splitgrid'),chips=SPLITS.map(w=>[w,el('div',m,'splitchip')]);
-  live.push(()=>chips.forEach(([w,d])=>{const v=S.splits[w];d.textContent=`W${w} · ${v===undefined?'—':v<0?'Cleared':hms(v)}`;d.style.opacity=v===undefined?.5:1}))}
+  live.push(()=>chips.forEach(([w,d])=>{const v=S.splits[w];d.textContent=`W${fmtW(w)} · ${v===undefined?'—':v<0?'Cleared':hms(v)}`;d.style.opacity=v===undefined?.5:1}))}
  {const c=el('div',grid,'card');c.style.gridColumn='1/-1';const hdr=el('b',c,'','Current Cycle Splits');const m=el('div',c,'splitgrid'),chips=SPLITS.map(w=>[w,el('div',m,'splitchip')]);
-  live.push(()=>{const show=(S.realm||0)>0||(S.dim||0)>0;c.hidden=!show;if(!show)return;hdr.textContent=`Current Cycle Splits (Realm R${S.realm||0} · Dim D${S.dim||0} · Cycle Time ${hms(Math.max(0,(S.stats.play||0)-(S.cycleStartPlay||0)))})`;chips.forEach(([w,d])=>{const v=(S.cycleSplits||{})[w];d.textContent=`W${w} · ${v===undefined?'—':v<0?'skipped':hms(v)}`;d.style.opacity=v===undefined?.5:1})})}
+  live.push(()=>{const show=(S.realm||0)>0||(S.dim||0)>0;c.hidden=!show;if(!show)return;hdr.textContent=`Current Cycle Splits (Realm R${S.realm||0} · Dim D${S.dim||0} · Cycle Time ${hms(Math.max(0,(S.stats.play||0)-(S.cycleStartPlay||0)))})`;chips.forEach(([w,d])=>{const v=(S.cycleSplits||{})[w];d.textContent=`W${fmtW(w)} · ${v===undefined?'—':v<0?'skipped':hms(v)}`;d.style.opacity=v===undefined?.5:1})})}
  card('Milestones',()=>[['Challenge tiers (CP)',chalDone()+'/1550'],['Best Frontier stage',S.fMaxStage]]);
  {const c=el('div',grid,'card');c.style.gridColumn='1/-1';el('b',c,'','Reset Logs (last 10 per layer · Δ vs previous)');const d=el('div',c,'pet-stats');d.style.whiteSpace='pre-wrap';
   live.push(()=>{const N={warp:'Time Warp',astral:'Astral Reset',dim:'Dimension Shift',minify:'World Minify',face:'Cube Face Shift'},pc=(v,o)=>o>0?((v-o)/o*100>=0?'+':'')+((v-o)/o*100).toFixed(0)+'%':'—';let o='';
@@ -3585,7 +3604,7 @@ function slotInfo(n,force){if(n===activeSlot)return {w:S.maxWave,a:S.astralTotal
  const c=_si[n];if(!force&&c&&Date.now()-c.t<6000)return c.v;let v=null;try{const raw=localStorage.getItem(slotKey(n));if(raw){const o=JSON.parse(raw);v={w:o.maxWave||0,a:o.astralTotal||0,p:(o.stats&&o.stats.play)||0,realm:o.realm||0,last:o.last||0}}}catch(e){v=null}_si[n]={t:Date.now(),v};return v}
 const slotText=n=>{const v=slotInfo(n);if(!v)return 'Empty slot (switching here starts a new game)';const h=v.p/3600,ago=v.last?Math.max(0,Math.round((Date.now()-v.last)/60000)):0;return `Best W${fmtW(v.w)} · Realm ${v.realm} · ${fmt(v.a)} Astral · ${h.toFixed(1)}h played`+(v.live?' · live':(ago?` · saved ${ago<90?ago+'m':Math.round(ago/60)+'h'} ago`:''))};
 function exportSlotStr(n){if(n===activeSlot)return exportStr();const raw=slotRaw(n);if(!raw)return null;let o;try{o=JSON.parse(raw)}catch(e){say(`Slot ${n} data is damaged and cannot be exported.`);return null}const b=btoa(unescape(encodeURIComponent(raw)));return `CR1:${sum(b)}:${b}:W${o.maxWave||o.wave||0}-L${Math.floor(o.legacyTotal||0)}-A${o.astralTotal||0}-${new Date().toISOString().slice(0,16).replace('T','_')}`}
-function downloadSlot(n){const x=exportSlotStr(n);if(!x){say('That slot is empty.');return}const v=slotInfo(n),a=el('a');a.href=URL.createObjectURL(new Blob([x],{type:'text/plain'}));a.download=`cube-rift-v23.56-slot${n}-W${v?v.w:0}-A${v?v.a:0}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);if(n===activeSlot){S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}say(`Slot ${n} exported.`)}
+function downloadSlot(n){const x=exportSlotStr(n);if(!x){say('That slot is empty.');return}const v=slotInfo(n),a=el('a');a.href=URL.createObjectURL(new Blob([x],{type:'text/plain'}));a.download=`cube-rift-v23.65-slot${n}-W${v?v.w:0}-A${v?v.a:0}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);if(n===activeSlot){S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}say(`Slot ${n} exported.`)}
 function pickFile(cb){const i=document.createElement('input');i.type='file';i.accept='.txt,.cr1,text/plain';i.style.display='none';i.onchange=()=>{const f=i.files&&i.files[0];if(!f){i.remove();return}const r=new FileReader();r.onload=()=>{i.remove();cb(String(r.result||''))};r.onerror=()=>{i.remove();say('Could not read that file.')};r.readAsText(f)};document.body.append(i);i.click()}
 function importStr(x,n=activeSlot){try{const [tag,h,b]=x.replace(/^[\s"'`]+|[\s"'`]+$/g,'').replace(/\s+/g,'').split(':');if(tag!=='CR1'||sum(b)!==h)throw 0;const d=decodeURIComponent(escape(atob(b))),o=JSON.parse(d);if(!Array.isArray(o.lv))throw 0;
  if(slotRaw(n)&&!confirm(`Replace Slot ${n} (${slotText(n)})? A pre-import backup of it is kept.`))return;
@@ -3658,7 +3677,7 @@ function codexTick(silent){const st_=S.stats;st_.bestRealm=Math.max(st_.bestReal
  {let t=st_.coreTier||0;for(const k of Object.keys(S.cores||{}))if(S.cores[k]>0){const m=CORE_RE.exec(k);if(m)t=Math.max(t,+m[2])}for(const w of S.wCores||[])for(const k of w){const m=k&&CORE_RE.exec(k);if(m)t=Math.max(t,+m[2])}st_.coreTier=t}
  const got=S.codexGot||(S.codexGot={});if(!_cxLeft)_cxLeft=CODEX.filter(c=>!got[c[0]]);let n=0,last='';
  _cxLeft=_cxLeft.filter(c=>{let ok=false;try{ok=c[3]()}catch(e){}if(ok){got[c[0]]=1;n++;last=c[2];return false}return true});
- _cxN=CODEX.length-_cxLeft.length;if(n&&!silent)say(n===1?`🏅 Achievement: ${last} (${_cxN}/${CODEX.length})`:`🏅 ${n} achievements unlocked (${_cxN}/${CODEX.length})`)}
+ _cxN=CODEX.length-_cxLeft.length;if(n&&!silent)say(n===1?`🏅 Achievement: ${last} (${_cxN}/${CODEX.length})`:`🏅 ${n} new achievements (total ${fmtW(_cxN)}/${fmtW(CODEX.length)})`)}
 const codexCount=()=>_cxN;
 const exportBuild=()=>{const p={eq:S.eq,cr:S.coreRules,doc:S.doctrine,pr:S.presets,cp:S.cpAlloc};const b=btoa(JSON.stringify(p));return `CRB1:${sum(b)}:${b}`};
 function importBuild(x){try{const [tag,h,b]=x.replace(/^[\s"'`]+|[\s"'`]+$/g,'').replace(/\s+/g,'').split(':');if(tag!=='CRB1'||sum(b)!==h)throw 0;const p=JSON.parse(atob(b));if(Array.isArray(p.eq)&&p.eq.length===7)applyEq(p.eq);if(Array.isArray(p.cr))S.coreRules=mergeSave(fresh(),{coreRules:p.cr}).coreRules;if(['none','artillerist','beastmaster','chronomancer'].includes(p.doc))S.doctrine=p.doc;
@@ -3692,7 +3711,8 @@ ${MILES.map(([l,t])=>`  Lv ${l}: ${t}`).join('\n')}
 [50,'Weekly Anomaly & Achievement Codex',`• Weekly Void Anomaly: A rotating 7-day global buff (Solar Flare, Gilded Tide, Chrono Rift, Astral Surge, or Singularity Harvest) shown in Stats & Settings.
 • Telemetry Vault: Pacing Splits, Cycle Splits and Reset Logs (last 10 resets per layer with deltas). Stats & Settings also holds Save Slots 1 & 2 and the CR1: save / CRB1: build codes for sharing.
 • Achievement Codex: 200 milestone badges across waves, bosses, kills, warps, CP, stars, Realms, and Dimensions (+0.5% multiplicative dmg per badge, up to 2×).`,`Check Stats & Settings to leverage the active weekly buff and claim nearby badges.`],
-['regauto','Regular Automation (Early QoL)',`• Auto-Buy Weapons unlocks at 3 Warps (every 5s), Auto-Feed Pets at Wave 250 (every 5s), and the Auto-Reticle Drone Mk.I at Wave 1,500 (1 random shot/s).
+['regauto','Regular Automation (Early QoL)',`• Auto-Buy Weapons unlocks at your first Time Warp and switches itself on (every 10s, every 5s from 3 Warps), Auto-Feed Pets at Wave 250 (every 5s), and the Auto-Reticle Drone Mk.I at Wave 1,500 (1 random shot/s).
+• Boss retry (always on): after a boss escapes, the game challenges it again every 2 min while farming, once your DPS has grown since the escape.
 • Astral keystones upgrade them to Smart versions: Smart Auto-Buy and Auto-Feed run every 1s, and Reticle Mk.II targets by priority at 1.5/s with 50% Sidearm mods. Smart needs the Regular milestone first.`,`Cheap early quality of life that the Astral tree later upgrades.`],
 [100,'Time Warp & Artifacts',`• From Wave 100, bosses bank pending Legacy Cubes (+1 per 20 waves past 100).
 • Time Warp (W101+) resets wave, gold, and weapon levels, pays out pending Legacy (permanent dmg x (1 + 0.1 x Legacy)^0.9), and rerolls weapon colors.
@@ -3735,14 +3755,14 @@ ${PERKS.map((p,i)=>`• ${CFG.weapons[i].n} (maxed): ${p(99)}`).join('\n')}`,`Ke
 [4000,'Void Landmarks & Momentum',`• 4 Void Landmarks (W4,000, W7,500, W11,000, W14,000): First clear awards +25 / +60 / +140 / +300 Astral Cubes, a T4–T7 Rift Core, and +10% permanent Overkill Skip & Drop Surge.
 • 25% Momentum Floors: Astral Resets, Dimension Shifts, Minifications, and Cube Shifts start at 25% of your best wave on that Cube Face with full skip rewards.`,`Eliminates slow early-wave rebuilds after major resets.`],
 [5000,'Dimension Shift & Doctrines',`• Dimensional Gravity: each Dimension makes late wave HP climb faster (+0.08%/wave), cuts damage from off-colour weapon hits (not Pets, Avatar, matching colours or Prism Shatter) by 1/(1+0.12 x D), and boosts Singularity Shards and Titan Relics by +35% per Dimension (counting your highest Dimension this cube). Doctrines gain +5% potency per Dimension. Three Void Nebula stars soften it. Dimension D resets to D0 on every World Minification (the current D pays out first); Dimension Shards, Reality Laws and Doctrine stay permanent until a Cube Shift, so farming Dimensions before you Minify trades a harder climb now for stronger payouts and easier Realms later.
-• Dimension Shift (Realm R2+ & W3,000+, +800/Dim): Awards Dimension Shards for Reality Laws (+100 start wave/lv, +2 overkill skip/lv, +20% Temporal/lv, +25% Legacy/lv, Gravity Anchor: -4% Dim HP slope & +150 start wave/lv, Void Siphon: skipped bosses give +5%/lv Titan Relics and bonus Dim Shards).
+• Dimension Shift (Realm R2+ & W3,000+, +400/Dim): Awards Dimension Shards for Reality Laws (+100 start wave/lv, +2 overkill skip/lv, +20% Temporal/lv, +25% Legacy/lv, Gravity Anchor: -4% Dim HP slope & +150 start wave/lv, Void Siphon: skipped bosses give +5%/lv Titan Relics and bonus Dim Shards).
 • Doctrines (15s realign cooldown): Artillerist (2.00× Weapon, 1.30× Fire, 1.25× Cores; Pets 0.35×, Auras 0.70×), Beastmaster (2.75× Pet, 1.35× Auras, +1 Slot; Weapon 0.40×, Fire 0.75×), Chronomancer (1.75× Temporal, 1.50× Legacy, up to -40% skill cooldowns; Weapon 0.65×, Gold 0.75×).`,`Lateral speed and build specialization for deep Realm climbs.`],
-[10000,'World Minification & Titans',`• World Minification (Realm R0 -> R33): From R10 you also need floor(R/3) Dimensions (Dimension Shift first, or use the Auto Dim Shift star). Unlocks when wave HP reaches 10^(100 + 6R) (1.00e100 in R0, ~Wave 17,800). Advances +1 Realm per Minify (no Realm skipping), raises Wave 1 HP by 10^(6R), spawns 1 + R bosses/boss wave, and awards Singularity Shards.
+[10000,'World Minification & Titans',`• World Minification (Realm R0 -> R33): From R10 you also need floor(R/4) Dimensions (R10-R11 need D2, R33 needs D8) (Dimension Shift first, or use the Auto Dim Shift star). Unlocks when wave HP reaches 10^(100 + 6R) (1.00e100 in R0, ~Wave 17,800). Advances +1 Realm per Minify (no Realm skipping), raises Wave 1 HP by 10^(6R), spawns 1 + R bosses/boss wave, and awards Singularity Shards.
 • Titans & Void Gauntlet: In R1+, Titans are every 5th boss (every 3rd on Face 6) and drop Titan Relics to Overclock Artifacts (OC cap 25 + 5 per Realm). Once all 4 Artifact Overclocks hit cap, Relic Mastery unlocks as an endless Titan Relic sink: +2% global damage per level, plus ×1.25 every 25 levels. R10+ tracks Void Gauntlet (+0.1% dmg/wave).`,`Compresses astronomical HP into higher Realms while unlocking Titan Overclocking.`],
 [30000,'Layer 4: The Hypercube & Avatar',`• Hypercube Reveal (R30): Pulls back to show your arena on Face 1 of a 6-sided cosmic Cube with your Rift Avatar on the bottom-left plinth.
 • 6 Universes & Global Masteries: Shifting Faces resets Realm, Wave, Gold, Legacy, Singularity, Dimension, and unretained Astral stars (Temporal, Research, and unlocked Automation Keystones are kept). Clearing R10, R20, and R33 on any Face unlocks permanent Global Masteries (R30+ on Faces 1–5 unlocks Face 6: Omega Singularity).
 • Hypercube Depth: with all 6 Faces at R33, Descend resets Face bests, per-Face best waves, Face Mastery and Realm for x1.35 damage & Cube Shards per Depth (damage /1e12 per Depth, +0.004 post-W2000 HP slope, Overclock cap = 25 + 5xRealm + 10xDepth, hard cap 120).\n• The 6 Face Trials (R33): Prime Singularity (1e6x HP, 2x bosses), Chromatic Eclipse (3.0s color shift, 10% off-color heal), Feral Gauntlet (0.01x weapon damage), Chrono Collapse (10s bosses, 0.5x skill duration), Abyssal Depth (Void 100 locked, no Rift Cores), Omega Judgment (Chromatic Eclipse + 10s bosses + Void 100).\n• Face Trials: after reaching R33 on a Face, its 50-tier Hypercube Face Trial unlocks (Challenges panel). Each tier gives +1 CP; mastering a trial gives +5% Cube Shards and +5 Avatar levels.\n• Cube Shards: Titans at R33+ drop repeatable Cube Shards (on top of first-time Face Realm records).\n• Cube Shard Upgrades (5): Phase Momentum (+1 start Realm on Shift), Astral Memory (+5% Astral kept/lv), Avatar Ascension (+10% Avatar speed & +25% Essence/lv), Cross-Face Resonance (×1.15/lv Dmg per R30+ Face), Singularity Conduit (+50% Singularity Shards/lv). The Auto-Ultimates toggle (R30+) fires Planar Anchor and Dimensional Collapse automatically.\n• Rift Avatar: Bosses/Titans drop Rift Essence to level your Avatar (+2% dmg & +1.5% gold/lv), firing Rift Lances, Edge Cleaves, Planar Anchor, and Dimensional Collapse.`,`Conquering all 6 Cube Faces to R33 is the ultimate endgame ascent.`],
-['auto','Automation Rules & Triggers',`• Toggle unlocked chips in Automation (checked every 1s while open; basic Auto-Buy unlocks at 3 Warps, basic Auto-Feed at W250).
+['auto','Automation Rules & Triggers',`• Toggle unlocked chips in Automation (checked every 1s while open; basic Auto-Buy unlocks at your first Time Warp, basic Auto-Feed at W250; boss retry is always on).
 • Keystones: Auto-Buy, Auto-Boss, Auto-Feed, Auto-Warp, Auto-Reticle, Auto-Skills, plus sink keystones for Legacy, Temporal, Research, Growth, Cores, Pets, Frontier, Singularity, Overclock, and Reality Laws.
 • Auto-Dimension Shift and Auto-Minify World are Astral keystones (Auto-Minify comes after Auto-Dim; its chip cycles OFF / Instant / Dim-First). Auto-Ultimates unlocks at R30+.`,`Automates routine upgrades and resets while active.`],
 ['growth','Growth Cubes',`• Green ▲ G cubes and bosses drop Growth Cubes.
@@ -3751,7 +3771,7 @@ ${PERKS.map((p,i)=>`• ${CFG.weapons[i].n} (maxed): ${p(99)}`).join('\n')}`,`Ke
 • Feed them to any owned pet to multiply its Arena/Frontier DPS and strengthen its active Pet Aura.`,`Turns blue cube drops into permanent pet DPS and global aura buffs.`],
 ['temporal','Temporal Cubes',`• Temporal Cubes generate every minute, both online and offline.
 • From Wave 150, spend them on Pet Gacha rolls (for new pets and duplicate Star Ranks) and permanent Temporal upgrades; from Wave 1,500, divert them into the Research Lab.`,`Your primary offline progression currency—saving them early accelerates your Wave 150 pet spike.`]];
-const FIRST={regauto:['Regular Auto-Buy (3 Warps)',()=>(S.stats.warps||0)>=3],surge:['First offline Chrono Surge',()=>S.surgeBank>0],growth:['First Growth Cube',()=>S.growth>0],pet:['First Pet Cube',()=>S.petCubes>0],temporal:['First Temporal Cube',()=>S.temporal>=1],auto:['First automation keystone',()=>autoOpen()],10000:['1.00e100 HP (~Wave 17,800+)',()=>(S.realm||0)>=1||(S.singularity||0)>0||hpAt(S.wave)>=1e100],30000:['Realm R30',()=>hypercubeOpen()]};
+const FIRST={regauto:['Regular Auto-Buy (first Warp)',()=>(S.stats.warps||0)>=1],surge:['First offline Chrono Surge',()=>S.surgeBank>0],growth:['First Growth Cube',()=>S.growth>0],pet:['First Pet Cube',()=>S.petCubes>0],temporal:['First Temporal Cube',()=>S.temporal>=1],auto:['First automation keystone',()=>autoOpen()],10000:['1.00e100 HP (~Wave 17,800+)',()=>(S.realm||0)>=1||(S.singularity||0)>0||hpAt(S.wave)>=1e100],30000:['Realm R30',()=>hypercubeOpen()]};
 const guideOpen=w=>w===30000?hypercubeOpen():w===5000?(S.maxWave>=5000):w===201?(S.maxWave>=200):FIRST[w]?!!S.tipsSeen[w]||FIRST[w][1]():S.maxWave>=w;
 const MASTERS=[
 ['combat','Combat, Weapons & Skills','Matching weapon colors to cube armor, chaining active skills, and hitting weapon level breakpoints drive your raw DPS.',[1,3,25,1000]],
@@ -3774,12 +3794,34 @@ function showMaster(id){const m=MASTERS.find(x=>x[0]===id);if(!m)return;const bx
   el('b',bx,nw?'ok':'',(nw?'● NEW · ':'')+gd[1]);el('div',bx,'',gd[2]);if(gd[3])el('div',bx,'pet-stats','Why: '+gd[3])}
   else el('div',bx,'pet-stats','🔒 '+gd[1]+' (unlocks at '+lockTxt(w)+')')});
  el('button',bx,'','Got it').onclick=closeGuide;bx.hidden=false;if(had){save();ui()}}
+const GAME_VER='v23.65';
+// What's New: newest first. Keep each entry to the few things a returning player must know.
+const WHATS_NEW=[
+ ['v23.63',['🛒 <b>Regular Auto-Buy</b> now unlocks at your <b>first</b> Time Warp (was 3) and turns itself on: weapon levels every 10 s (5 s from 3 warps).',
+  '🔁 <b>Boss retry</b>: after a boss escapes, the game tries it again every 2 min while farming, as soon as your DPS has grown.']],
+ ['v23.60',['📊 <b>Tidier HUD</b>: every top-bar pill now has a fixed spot and width. Pills appear once unlocked and stay (dimmed when idle), so nothing jumps around.']],
+ ['v23.59',['⏳ <b>Warp nudge</b>: a purple HUD pill appears when a Time Warp is the better move (first warp at W101, or when you stall). Click it twice to warp.',
+  '🌀 <b>Easier Dimension gate</b>: Minify at R10+ now needs floor(R/4) Dimensions (was R/3), and each Dimension raises the shift gate by +400 waves (was +800).']],
+ ['v23.58',['🌌 <b>Frontier Rebirth</b>: from stage 500 you can reset the Frontier for Sigils (permanent Frontier upgrades). Auto-Rebirth is under the stage buttons.',
+  '🏅 <b>1,000 achievements</b>, now permanent (they stay through every reset), +0.1% damage each.',
+  '🌙 <b>Offline gold</b> is now a set % of your live gold rate (shown in the offline label), so it no longer swings wildly by wave.',
+  '💾 <b>Save Manager</b>: 3 save slots, each with export/import as a file or a string (Stats & Settings).',
+  '⏳ <b>Chrono Surge</b> only speeds the game while the tab is visible (its bank refills while hidden).']]
+];
+const verN=v=>{const m=/v?(\d+)\.(\d+)/.exec(v||'');return m?(+m[1])*1000+(+m[2]):0};
+function showWhatsNew(force){const since=verN(S.seenVer);let list=WHATS_NEW.filter(e=>verN(e[0])>since).slice(0,2);if(force||!list.length)list=WHATS_NEW.slice(0,1);
+ const m_=$('guideModal');m_.innerHTML='';m_.className='wide wn';el('b',m_,'',`🆕 What's new in ${GAME_VER}`);
+ const ul=el('ul',m_,'');ul.style.cssText='margin:6px 0;padding-left:18px;text-align:left';for(const [,items] of list)for(const it of items){const li=el('li',ul,'');li.innerHTML=it;li.style.margin='4px 0'}
+ el('div',m_,'pet-stats','Full notes: Stats & Settings -> Changelog');el('button',m_,'','Got it').onclick=closeGuide;m_.hidden=false;
+ if(S.seenVer!==GAME_VER){S.seenVer=GAME_VER;save()}}
+function maybeWhatsNew(){if(S.seenVer===GAME_VER)return;const old=S.maxWave>1||(S.stats&&S.stats.kills>0);if(!old){S.seenVer=GAME_VER;save();return}showWhatsNew()}
+{const wnT=setInterval(()=>{try{if(document.getElementById('splash'))return;if(S.seenVer===GAME_VER||!(S.maxWave>1||(S.stats&&S.stats.kills>0))){clearInterval(wnT);maybeWhatsNew();return}const g=$('guideModal');if(g&&!g.hidden)return;clearInterval(wnT);maybeWhatsNew()}catch(e){clearInterval(wnT)}},700)}
 function showGuide(w,gift,auto){const gd=GUIDES.find(x=>x[0]===w);if(!gd)return;const m_=$('guideModal');m_.innerHTML='';m_.className='';
  el('b',m_,'',`📘 ${gd[1]}${FIRST[w]?'':` (Wave ${w===201?200:w})`}`);if(auto){el('div',m_,'',gd[2].split('\n')[0]);el('div',m_,'pet-stats','Full guide: Stats & Settings -> System Guides')}else{el('div',m_,'','How it works: '+gd[2]);el('div',m_,'','Why it matters: '+gd[3])}if(gift)el('div',m_,'ok',"Here's 3 free Legacy Cubes to get you started! Warping at Wave 101 gives you 4 total Legacy (+40% permanent damage) — enough to buy both Edge Relic (+25% dmg) and Coin Relic (+25% gold) right away.");el('button',m_,'','Got it').onclick=closeGuide;m_.hidden=false}
 function checkGuides(){if(!$('guideModal').hidden)return;const gd=GUIDES.find(x=>guideOpen(x[0])&&!S.tipsSeen[x[0]]);if(gd){const gift=gd[0]===100;if(gift){S.legacy+=3;S.legacyTotal+=3}S.tipsSeen[gd[0]]=1;S.tipsSeen['u'+gd[0]]=1;showGuide(gd[0],gift,true);save()}}
 head('System Guides',panel.stats,false);
 {const gg=el('div',box,'guide-grid'),prevG=box;box=gg;MASTERS.forEach(m=>btn(()=>mOpen(m)?`📘 ${m[1]} (${mOpen(m)}/${m[3].length})${mUnread(m)?' ● UPDATED':''}`:`🔒 ${m[1]} (${lockTxt(m[3][0])})`,()=>mOpen(m)>0,()=>showMaster(m[0])));box=prevG}
-head('Weekly Void Anomaly & Achievement Codex (200 Badges)',panel.stats);
+head(`Weekly Void Anomaly & Achievement Codex (${fmtW(CODEX.length)} Badges)`,panel.stats);
 {const anDiv=el('div',box,'pet-stats'),cdDiv=el('div',box,'pet-stats'),host=el('div',box,'cxwrap');
  const cats=[];CODEX.forEach(c=>{let g=cats.find(x=>x.k===c[1]);if(!g){g={k:c[1],items:[]};cats.push(g)}g.items.push(c)});
  const views=cats.map(g=>{const d=el('details',host,'cxcat'),sm=el('summary',d),grid=el('div',d,'splitgrid');const v={g,d,sm,grid,chips:null};d.ontoggle=()=>{if(d.open)fillCx(v)};return v});
@@ -3858,14 +3900,24 @@ head('Save Manager',panel.stats);
  btn(()=>'📥 Import Build',()=>true,()=>{const x=prompt('Paste a CRB1: build code');if(x)importBuild(x)});
  mkSmRow('Utilities');
  btn(()=>'💬 Discord Report',()=>true,()=>{const pm=Math.floor((S.stats.play||0)/60),
-  sp=SPLITS.filter(w=>S.splits[w]!==undefined).map(w=>{const v=S.splits[w];if(v<0)return `W${w} cleared`;const q=Math.floor(v/60);return `W${w} ${Math.floor(q/60)}h ${q%60}m`}).join(', ')||'none yet',
-  x=`v23.56 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${S.maxWave} · CP: ${chalDone()}/1550 · Splits: ${sp}\n${exportStr()}`;
+  sp=SPLITS.filter(w=>S.splits[w]!==undefined).map(w=>{const v=S.splits[w];if(v<0)return `W${fmtW(w)} cleared`;const q=Math.floor(v/60);return `W${fmtW(w)} ${Math.floor(q/60)}h ${q%60}m`}).join(', ')||'none yet',
+  x=`v23.65 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${fmtW(S.maxWave)} · CP: ${chalDone()}/1550 · Splits: ${sp}\n${exportStr()}`;
   if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>say('Copied Discord feedback report.'),()=>prompt('Copy your report:',x));else prompt('Copy your report:',x)});
  armBtn('erase',()=>'🗑️ Erase Active Slot',()=>true,()=>{try{localStorage.setItem(KEY+'_preImportBackup',JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(fresh()))}catch(e){say('Erase failed: storage blocked.');return}noSave=true;location.reload()},'⚠️ Click again to wipe ALL progress');
  box=smHost;}
 
-head('Changelog (v23.56)',panel.stats,false);
+head('Changelog (v23.65)',panel.stats,false);
+el('button',box,'',"🆕 What's New").onclick=()=>showWhatsNew(true);
 {const CL_TXT=`v23
+• v23.65: Fixed: on every tab except Rift Arena the top bar (HUD), the tab buttons and the guide banner were squeezed, so HUD pills overlapped and were cut off. Only the panel area below now shrinks and scrolls.
+• v23.64: System Guides now describe the v23.63 changes (Regular Auto-Buy at the first Time Warp, boss retry); they still said 3 Warps.
+• v23.63: Pacing. Regular Auto-Buy now unlocks at the first Time Warp (was 3) and switches itself on once; it buys every 10 s, every 5 s from 3 warps. New free boss retry: after a boss escapes, the game retries it every 2 min while farming, if your DPS has grown since the escape. A game left running before the first Astral Reset no longer sits on a boss wall with gold unspent.
+• v23.62: Fixed: the active / away / offline time stored at each pacing split was dropped every time the game loaded, so Stats only kept it until the next reload. It now survives reloads (older splits cannot be recovered).
+• v23.61: Final UI sweep (every view and side tab at desktop and phone size, 5,600 button clicks): 0 errors, no NaN. Fixed: Void Gauntlet best wave and bonus now use commas.
+• v23.60: HUD normalized. Pills sit in a fixed grid in progression order (goal, Wave, Gold, Growth, Legacy, Shards, Pet, Temporal, Surge, CP, Void, Astral, Realm, Singularity, Relics, Dimension, Dim Shards) with fixed widths, so values changing no longer push other pills around. Once a pill unlocks it stays: Chrono Surge and Void stay visible (dimmed) at 0 instead of vanishing. Farming shows as 🌾 next to the wave; CP shows unspent / earned; hover any pill for its full text.
+• v23.59: HUD warp nudge: a purple "Warp now" pill shows when Time Warp is the better move (your first warp as soon as it is possible at W101, later when you farm or stall for 2 min or fail a boss twice; hidden while Smart Auto-Time Warp is on). Click it twice to warp. Dimension rules eased: Minify at R10+ needs floor(R/4) Dimensions (R10 needs D2, R33 needs D8), and the Dimension Shift gate rises +400 waves per Dimension instead of +800.
+• v23.58: The Achievement Codex header shows the real badge count (1,000, not 200). New What's New popup: after an update, returning players see a short list of the most important changes once (fresh games skip it). It can be reopened from Stats & Settings.
+• v23.57: Polish: waves and stages in messages, splits, locks and the Dimension Shift button now use commas (W1,000). Avatar canvas label says Lv. The achievement message says how many are new and the total. The Skills Mastery tab is labelled Mastery, and every upgrade tab shows its full name on hover. The Phantom Leash card shows its current numbers (Arena power while away, Expedition speed).
 • v23.56: Frontier Rebirth. Frontier enemy HP and Shards grow ×1.14 per stage and hit the game's number limit near stage 5,300, so the Frontier now has a prestige loop: Rebirth from stage 500+ for Sigils = (stage ÷ 100)^1.5 (about 385 at stage 5,300). Sigil upgrades: Might (×1.5 Frontier damage), Bounty (×1.3 Shards), Wisdom (×1.3 Pet XP), Tempo (enemies arrive 8% faster), Vanguard (start Rebirths at +5% of your best stage). Rebirth keeps the Frontier Shop, Shards, pets, Trophies and best stage. Auto-Rebirth toggle (after a 3-minute stall or at stage 5,300). Waves and stages now show as whole numbers (12,500 instead of 1.25e4). The changelog is now one collapsible entry per version.
 • v23.55: Achievement Codex expanded from 200 to 1,000 achievements in 52 categories, ordered by game progression and by difficulty inside each category (Waves, combat, weapons, pets, Challenges, Frontier, Astral, Realms, Dimensions, Hypercube, time played). Achievements are now permanent: before, Realm, Dimension and similar badges un-earned themselves after a Minify or Face shift. Each one gives +0.1% Global Damage (all 1,000 = +100%, same cap as before). New lifetime stats: pet rolls, Expeditions, Core fusions, Astral Cubes earned, resets per layer. Accessibility: visible keyboard focus, screen-reader labels on the arena and star map, the message log is announced, and new saves start with Reduced Motion when your system asks for it (animations also calm down).
 • v23.54: Systems audit. Fix: a run could soft-lock after a Time Warp (Momentum start, 0 Gold, level-1 weapons, no kills, so no Legacy and no way to warp). Warps now start with a small Gold seed, and if no cube dies for 90 s the game drops back to a wave you can farm. Offline Frontier now pays the shown % of your recorded live Frontier rate (it paid about 10% of live at 35%). Smart Auto-Buy and Smart Auto-Feed (★ Astral stars) now work as soon as you own the star; before, Auto-Buy showed ON but did nothing until your 3rd Warp.
@@ -3881,7 +3933,7 @@ head('Changelog (v23.56)',panel.stats,false);
 • v23.45: Smart Auto-Time Warp now also fires after 120s with no new wave progress (regular-wave stalls had no trigger). Face Trial repair now normalizes Cube best[] first; Avatar status line styling; guide notes (Wave 100 gift, Void dial-back, Pet-Weapon link line).
 • v23.44: Audit fixes: Face 3 and Face Trial 3 pet/Avatar math (net 10x, no leaks into Challenges), Face Trial unlock guard for Depth saves, tolerant pet charm loader, Challenge save validation, Minify keeps permanent stars, Momentum banked on Face Shift/Descend, 3rd-socket custom core colors, Auto-Pets 60s hold after manual removal, Auto-Minify turns on when its star is bought, updated automation tooltips, one-line keybind rows, live Rift Avatar status line.
 • v23.43: Momentum Start after an Astral Reset (low Legacy) is now 8% of best wave instead of 25%, so the first climb is not stuck at a wave your power cannot clear; 25% applies again once Legacy passes 3e6.
-• v23.42: Build-code import tolerates whitespace and quotes; rebinding a key saves immediately.\n• v23.41: Save integrity (counters clamp at 0, Expedition pet IDs validated, whitespace-tolerant CR1 import with a Restore Pre-Import backup); elbow-test hardening (clicked buttons release focus, hotkeys blocked under the guide, 350ms arming lockout on two-click buttons); new Shortcuts & Accessibility section (shortcut toggle, one-handed Shift latch, Reduced Motion, rebindable keys).\n• v23.40: Auto-Dimension Shift moved to a Void Nebula star; Auto-Minify World is now an Astral keystone (chip cycles OFF/Instant/Dim-First; saves already running it at R1+ keep it); guides completed (charms, Expedition drops and Rush, Astral gain, Hypercube Face Trials, Telemetry and save codes); Auto-Boss Swap warns about an empty Preset 2; offline sim uses Sidearm DPS; Smart Auto-Buy text says 3 Warps.\n• v23.39: Hidden-tab Surge no longer drains; Auto-Growth back to an even split (mods no longer jump the queue); fresh Faces seed Momentum from your best Face; Expedition tags re-roll only when both slots are filled or on claim, Auto-Pick weighs Ascension; Auto-Cycle gives up after 30s when farming or after 2 boss fails; Avatar and Prism Vanguard use Sidearm hold-DPS when no auto weapons; wave HP clamps at 1e299 so the 1e295 damage clamp is no longer an instakill; Boss splash falls off by 1/sqrt(bosses); Legacy damage text uses the real formula; Gravity keystones added to Pure Wave Pusher and Speed specs; dead Minimum Jump button removed.\n• v23.38b: Rest of the audit: Face Realm/HUD stay in sync, Surge banks while the tab is hidden and is off after reload, Minify log shows its own Cube Shard delta, saved charm equips are validated, Face penalties no longer apply inside Challenges, early-wave Chromatic heal softlock fixed, weapon damage clamp matches HP clamp, Auto-Challenge Tree stops looping when done, Shift+Numpad fallback, Auto-Boss Swap keeps manual loadout changes.\n• v23.38: Audit fixes. Arena pets are no longer trimmed by skills() and Auto-Pet refills the Arena before the Frontier; Auto-Pet Charms re-checks on pet rank/ascension and on reload; Auto-Growth buys affordable Mod levels first (they cost only their level); Expedition Rush cost doubles per Rush (50, 100, 200...); HUD CP pill excludes slider-allocated CP; Descend resets Face best waves; Milestones show /1550; stale guide text refreshed.\n• v23.37: New automation Auto-Dimension Shift (Prestige -> Auto chips, "Dim Shift"). It sits on a DNA-helix star in the Astral tree and shifts Dimension whenever the Dimension gate is open and you still need more Dimensions to unlock Minify at R10+ (floor(R/3)). It never fires below R10 or once you have enough Dimensions. Included in the Full Automation Rush and Idle Astral specs.
+• v23.42: Build-code import tolerates whitespace and quotes; rebinding a key saves immediately.\n• v23.41: Save integrity (counters clamp at 0, Expedition pet IDs validated, whitespace-tolerant CR1 import with a Restore Pre-Import backup); elbow-test hardening (clicked buttons release focus, hotkeys blocked under the guide, 350ms arming lockout on two-click buttons); new Shortcuts & Accessibility section (shortcut toggle, one-handed Shift latch, Reduced Motion, rebindable keys).\n• v23.40: Auto-Dimension Shift moved to a Void Nebula star; Auto-Minify World is now an Astral keystone (chip cycles OFF/Instant/Dim-First; saves already running it at R1+ keep it); guides completed (charms, Expedition drops and Rush, Astral gain, Hypercube Face Trials, Telemetry and save codes); Auto-Boss Swap warns about an empty Preset 2; offline sim uses Sidearm DPS; Smart Auto-Buy text says 3 Warps.\n• v23.39: Hidden-tab Surge no longer drains; Auto-Growth back to an even split (mods no longer jump the queue); fresh Faces seed Momentum from your best Face; Expedition tags re-roll only when both slots are filled or on claim, Auto-Pick weighs Ascension; Auto-Cycle gives up after 30s when farming or after 2 boss fails; Avatar and Prism Vanguard use Sidearm hold-DPS when no auto weapons; wave HP clamps at 1e299 so the 1e295 damage clamp is no longer an instakill; Boss splash falls off by 1/sqrt(bosses); Legacy damage text uses the real formula; Gravity keystones added to Pure Wave Pusher and Speed specs; dead Minimum Jump button removed.\n• v23.38b: Rest of the audit: Face Realm/HUD stay in sync, Surge banks while the tab is hidden and is off after reload, Minify log shows its own Cube Shard delta, saved charm equips are validated, Face penalties no longer apply inside Challenges, early-wave Chromatic heal softlock fixed, weapon damage clamp matches HP clamp, Auto-Challenge Tree stops looping when done, Shift+Numpad fallback, Auto-Boss Swap keeps manual loadout changes.\n• v23.38: Audit fixes. Arena pets are no longer trimmed by skills() and Auto-Pet refills the Arena before the Frontier; Auto-Pet Charms re-checks on pet rank/ascension and on reload; Auto-Growth buys affordable Mod levels first (they cost only their level); Expedition Rush cost doubles per Rush (50, 100, 200...); HUD CP pill excludes slider-allocated CP; Descend resets Face best waves; Milestones show /1550; stale guide text refreshed.\n• v23.37: New automation Auto-Dimension Shift (Prestige -> Auto chips, "Dim Shift"). It sits on a DNA-helix star in the Astral tree and shifts Dimension whenever the Dimension gate is open and you still need more Dimensions to unlock Minify at R10+ (floor(R/4)). It never fires below R10 or once you have enough Dimensions. Included in the Full Automation Rush and Idle Astral specs.
 • v23.36: Dimension relevance (M6). World Minification at R10+ now also needs floor(R/3) Dimensions in the current cycle (R10-R11 need D3, R30 needs D10); the Minify button shows "Requires D#" when gated. Dimension Bounty now scales with your highest Dimension this cycle (maxDim) and starts at +35%/Dim (was +20%); Avatar Essence and Cube Shards gain +15% per maxDim. Two new Reality Laws: Gravity Anchor (-4% Dimensional HP slope and +150 start wave per level) and Void Siphon (skipped bosses grant bonus Dimension Shards and +5%/lv Titan Relics). Law caps raised to 15/15/20/20/15/20. Astral Echo now also keeps a share of your Dimensions through World Minification (20% per level, up to 60%).
 • v23.35: Hypercube Depth (M5). Once all 6 Faces are at R33 the Hypercube panel offers "Descend to Depth N": best Realms reset to 0 and you restart on Face 1 (Cube-Shift style reset; keeps Cube Upgrades, Avatar, Temporal, Research, Automation stars). Each Depth gives x1.35 damage and Cube Shards but divides damage by 1e12 and steepens the post-W2000 HP slope by +0.004, so the Realm climb restarts harder; Cube Upgrade caps and Overclock cap rise by +10 per Depth. HP now uses an exact log (logHpAt) and is clamped at 1e295 so deep runs cannot overflow to NaN/Infinity; Minify gating and gain use the log. Momentum Start share raised 10% -> 25% (PACE.momPct).
 • v23.34: Pet Gacha has Roll All (spends every affordable Temporal, up to 100,000 rolls per click) and the per-pet All button has a feed-only tooltip. Pet Charm Armory shows level/cap and rarity and which pet wears each charm; a charm can now be worn by one pet at a time (equipping it elsewhere moves it). Quantum Lab Manifold tooltip explains the slot (2->3 at Lv 1) and the research speed bonus per level. HUD Wave pill uses the same number format as the Next CP banner. Frontier Shop tooltips show 1.00e300 (cap) instead of Infinity.
@@ -4138,7 +4190,28 @@ function ui(){
   return ['🎯 Push -> '+fmt(realmGate())+' HP (Minify)',null];
  };
  const [gTxt,gAct]=nextGoal();window.__goalAct=gAct;
- const hud=`<span class="hpill accent ver">v23.56</span><span class="hpill goal" onclick="if(window.__goalAct)window.__goalAct()" data-htip="goal">${gTxt}</span>${(S.dim||0)>0||canDimShift()?`<span class="hpill" data-htip="dim" style="color:${canDimShift()?'#fde047':'#e879f9'};border-color:${canDimShift()?'#fde047':'#e879f9'}">Dim D${S.dim||0}${canDimShift()?' ★':''}</span>`:''}${(S.dimShards||0)>0||(S.dim||0)>0?`<span class="hpill" data-htip="ds" style="color:#e879f9">DS ${fmt(S.dimShards||0)}</span>`:''}${S.maxWave>=2000||(S.realm||0)>0||S.astralTotal>0||canMinify()?`<span class="hpill" data-htip="realm" style="color:${canMinify()?'#fde047':'#38bdf8'};border-color:${canMinify()?'#fde047':'#38bdf8'}">Realm R${S.realm||0}${canMinify()?' ★':''}</span>`:''}${(S.singularity||0)>0||(S.realm||0)>0?`<span class="hpill" data-htip="sing" style="color:#f472b6">Singularity ${fmt(S.singularity||0)}</span>`:''}${(S.titanRelics||0)>0||(S.titansKilled||0)>0?`<span class="hpill gold" data-htip="relic">Relics ${fmt(S.titanRelics||0)}</span>`:''}${S.surgeBank>0?`<span class="hpill accent" data-htip="surge">⚡ ${mmss(S.surgeBank)}${S.surgeOn?' 2×':''}</span>`:''}${ct()?`<span class="hpill legacy" data-htip="void">Void ${ct()}</span>`:''}<span class="hpill hp-wave">Wave ${fmtW(S.wave)}${S.farm?' (farm)':''}</span><span class="hpill gold hp-gold">Gold ${fmt(S.gold)}</span>${S.maxWave>=5?`<span class="hpill growth" data-htip="growth">Growth ${fmt(S.growth)}</span>`:''}<span class="hpill legacy" data-htip="legacy">Legacy ${fmt(S.legacy)} (+${fmt(S.legacyPending)})</span>${S.maxWave>=200?`<span class="hpill pet" data-htip="shards">Shards ${fmt(Math.floor(S.shards))}</span>`:''}<span class="hpill pet pet-cnt" data-htip="pet">Pet ${fmt(S.petCubes)}</span>${S.maxWave>=300?`<span class="hpill" data-htip="cp">CP ${chalDone()-spent()} unspent · ${chalDone()} earned</span>`:''}${S.maxWave>=2000?`<span class="hpill" data-htip="astral">Astral ${fmt(S.astralCubes)}</span>`:''}<span class="hpill accent" data-htip="temp">Temporal ${tDisp} (${tRate().toFixed(1)}/m)</span>`;
+ // HUD: fixed order, fixed-width cells. A pill appears once its feature unlocks and never disappears again (dimmed when idle), so nothing shifts while you play.
+ const hs=(k,c)=>{if(c&&!S.hudSeen[k])S.hudSeen[k]=1;return !!S.hudSeen[k]};
+ const P=(cls,tip,txt,st,full)=>`<span class="hpill ${cls}"${tip?` data-htip="${tip}"`:''}${st?` style="${st}"`:''}${tip?'':` title="${(full||txt).replace(/"/g,'&quot;')}"`}>${txt}</span>`;
+ const dCol=canDimShift()?'#fde047':'#e879f9',rCol=canMinify()?'#fde047':'#38bdf8',cpU=chalDone()-spent(),vN=ct()||0;
+ const hud=(warpNudge()?`<span class="hpill warpn w2" onclick="window.__warpNudge()" title="Pending Legacy is paid on Time Warp. Pushing further now earns little or nothing extra. Click twice to warp.">${performance.now()-_wnArm<3000?'⏳ Click again to Time Warp':`⏳ Warp now: +${fmt(S.legacyPending)} Legacy`}</span>`:`<span class="hpill goal w2" onclick="if(window.__goalAct)window.__goalAct()" data-htip="goal">${gTxt}</span>`)
+  +P('hp-wave','',`Wave ${fmtW(S.wave)}${S.farm?' 🌾':''}`,'',`Wave ${fmtW(S.wave)}${S.farm?' (farming)':''}`)
+  +P('gold hp-gold','',`Gold ${fmt(S.gold)}`)
+  +(hs('growth',S.maxWave>=5)?P('growth','growth',`Growth ${fmt(S.growth)}`):'')
+  +P('legacy w2','legacy',`Legacy ${fmt(S.legacy)} (+${fmt(S.legacyPending)})`)
+  +(hs('shards',S.maxWave>=200)?P('pet','shards',`Shards ${fmt(Math.floor(S.shards))}`):'')
+  +P('pet pet-cnt','pet',`Pet ${fmt(S.petCubes)}`)
+  +P('accent w2','temp',`Temporal ${tDisp} (${tRate().toFixed(1)}/m)`)
+  +(hs('surge',S.surgeBank>0)?P('accent'+(S.surgeBank>0?'':' off'),'surge',`⚡ ${mmss(S.surgeBank||0)}${S.surgeOn?' 2×':''}`):'')
+  +(hs('cp',S.maxWave>=300)?P('','cp',`CP ${cpU} / ${chalDone()}`,'',`Challenge Points: ${cpU} unspent · ${chalDone()} earned`):'')
+  +(hs('void',vN>0)?P('legacy'+(vN?'':' off'),'void',`Void ${vN}`):'')
+  +(hs('astral',S.maxWave>=2000||S.astralTotal>0)?P('','astral',`Astral ${fmt(S.astralCubes)}`):'')
+  +(hs('realm',S.maxWave>=2000||(S.realm||0)>0||S.astralTotal>0||canMinify())?P('','realm',`Realm R${S.realm||0}${canMinify()?' ★':''}`,`color:${rCol};border-color:${rCol}`):'')
+  +(hs('sing',(S.singularity||0)>0||(S.realm||0)>0)?P('','sing',`Sing. ${fmt(S.singularity||0)}`,'color:#f472b6',`Singularity ${fmt(S.singularity||0)}`):'')
+  +(hs('relic',(S.titanRelics||0)>0||(S.titansKilled||0)>0)?P('gold','relic',`Relics ${fmt(S.titanRelics||0)}`):'')
+  +(hs('dim',(S.dim||0)>0||canDimShift())?P('','dim',`Dim D${S.dim||0}${canDimShift()?' ★':''}`,`color:${dCol};border-color:${dCol}`,`Dimension D${S.dim||0}${canDimShift()?' (shift ready)':''}`):'')
+  +(hs('ds',(S.dimShards||0)>0||(S.dim||0)>0)?P('','ds',`DS ${fmt(S.dimShards||0)}`,'color:#e879f9',`Dimension Shards ${fmt(S.dimShards||0)}`):'')
+  +`<span class="hpill accent ver">v23.65</span>`;
  if(hud!==lastHud)$('hud').innerHTML=lastHud=hud;
  tabBtns.forEach(o=>{o.b.hidden=(o.k==='pets'||o.k==='chal')&&S.maxWave<o.w;o.b.classList.toggle('on',v===o.k);o.b.classList.toggle('lock',S.maxWave<o.w);o.b.classList.toggle('new',S.maxWave>=o.w&&!S.seen[o.k]||o.k==='stats'&&MASTERS.some(m=>mUnread(m)>0));panel[o.k].hidden=v!==o.k});
  const lane=v==='pets'&&open&&S.maxWave<200;
