@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v23.81</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v23.82</title>
 <style>
 body{margin:0;background:#10131c;color:#e8ecf5;font:14px system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px;padding:10px}
 #left{flex:2 1 460px}#side{order:-1;flex:1 1 300px;max-height:96vh;overflow:auto}
@@ -259,7 +259,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 <div id="splash">
   <canvas id="splashCv" width="140" height="140"></canvas>
   <h1>CUBE RIFT</h1>
-  <div class="sp-ver">VERSION v23.81</div>
+  <div class="sp-ver">VERSION v23.82</div>
   <div id="splashBarWrap"><div id="splashBar"></div></div>
   <div id="splashStatus">18% · Loading Save & Theme...</div>
   <button id="splashEnter" disabled>Enter Cube Rift</button>
@@ -314,7 +314,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 <div id="side"></div>
 <div id="saver" hidden style="position:fixed;inset:0;z-index:20;background:#03050a;color:#94a3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;user-select:none;cursor:pointer">
 <div id="saverBox" style="border:1px solid #1e293b;background:#090d16;border-radius:12px;padding:18px 24px;box-sizing:border-box;min-width:min(290px,92vw);max-width:92vw;overflow-wrap:anywhere;text-align:center;box-shadow:0 0 40px rgba(56,189,248,0.08)">
-<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v23.81 · POWER-SAVE SCREENSAVER</div>
+<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v23.82 · POWER-SAVE SCREENSAVER</div>
 <div id="saverLive" style="font-size:13px;line-height:1.7;color:#e2e8f0;font-variant-numeric:tabular-nums"></div>
 <div style="margin-top:10px;font-size:11px;color:#64748b">100% Live Web Worker Simulation Active · Click or press any key to wake</div>
 </div></div>
@@ -358,11 +358,17 @@ const hpAt=w=>fin299(10**Math.min(299,logHpAt(w)));
 const ARM={k:20,cap:299,delay:2,refill:4},GATE=R=>R<=12?100+6*R:R<=17?172+26*(R-12):302+8*(R-17);
 const armorFor=(lh)=>ARM.k*Math.max(0,lh-ARM.cap)*0.97**rl('armorBreak');
 // v23.76 endless currency sinks: cost = base x growth^lv, small linear gain, levels are permanent (never reset)
-const SINKDEF={vel:['Rift Velocity','dimShards','Dimension Shards',100,1.25,'+2% fire rate per level (Arena weapons only)'],spike:['Relic Spikes','titanRelics','Titan Relics',1000,1.25,'Boss Armor ×0.99 per level (Arena bosses only)'],ward:['Pressure Ward','cube.shards','Cube Shards',25,1.3,'-0.1 orders of Face Pressure per level (floor 0)'],star:['Starfall','astralCubes','Astral Cubes',1e6,1.5,'+1% pet attack speed per level (Arena AND Frontier pets)'],lab:['Chrono Lab','temporal','Temporal',10000,1.3,'+2% Research speed per level']};
+const SINKDEF={vel:['Rift Velocity','dimShards','Dimension Shards',100,1.25,'+2% fire rate per level (Arena weapons only)'],spike:['Relic Spikes','titanRelics','Titan Relics',1000,1.25,'Boss Armor ×0.99 per level (Arena bosses only)'],ward:['Pressure Ward','cube.shards','Cube Shards',25,1.3,'-0.1 orders of Face Pressure per level (floor 0); levels past 0 Pressure give +1% Hypercube Essence each'],star:['Starfall','astralCubes','Astral Cubes',1e6,1.5,'+1% pet attack speed per level (Arena AND Frontier pets)'],lab:['Chrono Lab','temporal','Temporal',10000,1.3,'+2% Research speed per level; once all Research is maxed, +1% Expedition Pet Cubes and Frontier Shards per level instead']};
+// v23.82 sink upgrades: Ward overflow -> Essence, Chrono Lab -> Expeditions after Research, auto-buy at <=5% of balance, Max buttons
+const wardSpare=()=>{const p=(cubeObj().press||[])[cubeFace()];return Math.max(0,sinkLv('ward')-Math.ceil(10*Math.max(0,(+p||0)-0.2*rl('pressRes'))-1e-9))},essMult=()=>1+0.01*wardSpare();
+const labDone=()=>ALL_RES.every(r=>rl(r[0])>=r[2]),expBoost=()=>labDone()?1+0.01*sinkLv('lab'):1;
+const SINK_AUTO={vel:'autolaws',spike:'autooc',ward:'autohyper',lab:'autotemp'};
+function autoSinkK(k){for(let i=0;i<50&&isFinite(sinkCost(k))&&sinkCost(k)<=0.05*sinkHave(k);i++)if(!buySink(k,1))break}
+function autoSinks(on){for(const k in SINK_AUTO)if(on(SINK_AUTO[k]))autoSinkK(k);if(S.autoAstralSpec&&S.nodes.length>=starLimit())autoSinkK('star')}
 const sinkLv=k=>(S.sinks&&S.sinks[k])||0,sinkCost=k=>Math.ceil(SINKDEF[k][3]*SINKDEF[k][4]**sinkLv(k));
 const sinkHave=k=>SINKDEF[k][1]==='cube.shards'?(cubeObj().shards||0):(S[SINKDEF[k][1]]||0);
 function buySink(k,n=1){let b=0;for(;b<n;b++){const c=sinkCost(k);if(!(sinkHave(k)>=c)||!isFinite(c))break;if(SINKDEF[k][1]==='cube.shards')cubeObj().shards-=c;else S[SINKDEF[k][1]]-=c;if(!S.sinks)S.sinks={};S.sinks[k]=sinkLv(k)+1}if(k==='lab'||k==='star')S.checked=S.temporal;return b}
-function sinkBtn(k){const s=SINKDEF[k];return tipWrap(btn(()=>`♾ ${s[0]} Lv ${sinkLv(k)} · ${fmt(sinkCost(k))} ${s[2]}`,()=>sinkHave(k)>=sinkCost(k),()=>buySink(k,1)),()=>`${s[0]} (endless, never resets): ${s[5]}. Next level costs ${fmt(sinkCost(k))} ${s[2]} (×${s[4]} per level).`)}
+function sinkBtn(k){const s=SINKDEF[k];const r=tipWrap(btn(()=>`♾ ${s[0]} Lv ${sinkLv(k)} · ${fmt(sinkCost(k))} ${s[2]}`,()=>sinkHave(k)>=sinkCost(k),()=>buySink(k,1)),()=>`${s[0]} (endless, never resets): ${s[5]}. Its shop's auto buys a level when it costs 5% or less of what you hold. Next level costs ${fmt(sinkCost(k))} ${s[2]} (×${s[4]} per level).`);btn(()=>`♾ Max ${s[0]}`,()=>sinkHave(k)>=sinkCost(k),()=>{const n=buySink(k,1e4);if(n>1)say(`${s[0]} +${n} levels`)});return r}
 // v23.76 overflow guard: currencies never pass 1e300
 const CUR_KEYS=['gold','shards','temporal','petCubes','titanRelics','dimShards','astralCubes','astralTotal','singularity','legacy','legacyTotal','legacyPending','growth','checked'];
 function capCur(){for(const k of CUR_KEYS){const v=S[k];if(typeof v==='number'&&!(v<=1e300))S[k]=v>1e300||v===Infinity?1e300:0}const c=S.cube;if(c&&!(c.shards<=1e300))c.shards=c.shards>1e300?1e300:0}
@@ -1073,7 +1079,7 @@ function _skipRewards(from,count){
    if(w>=600)for(let bc=whole('bossCore',bCnt*0.35*(1+.15*rl('coreTier'))*corrCore()*singBounty());bc>0;bc--)dropCore({x:400,y:200});
    stat('bosses',bCnt);
    {const sl=dimLv('siphon');if(sl>0&&(S.realm||0)>=1)S.dimShards=(S.dimShards||0)+srnd(0.05*sl*bCnt*DG.siphonDS)}
-   if(hypercubeOpen())cubeObj().essence=(cubeObj().essence||0)+bCnt*(1+(S.realm||0))*(tMult>1?5:1)*(1+0.25*cubeUpg('av'))*(1+0.25*(A.k.helixCatalyst||0))*maxDimMult();
+   if(hypercubeOpen())cubeObj().essence=(cubeObj().essence||0)+bCnt*(1+(S.realm||0))*(tMult>1?5:1)*(1+0.25*cubeUpg('av'))*(1+0.25*(A.k.helixCatalyst||0))*maxDimMult()*essMult();
    if(tMult>1){const tr=srnd(bCnt*(1+0.05*dimLv('siphon'))*(1+Math.floor((S.realm||0)/3))*(cubeFace()===5?2:1)*dimBounty()*(1+0.08*anyCharmBonus('talisman',1))*(1+0.06*anyCharmBonus('tusk',1)));S.titanRelics=(S.titanRelics||0)+tr;S.titansKilled=(S.titansKilled||0)+bCnt;if((S.realm||0)>=33&&hypercubeOpen())cubeObj().shards=(cubeObj().shards||0)+srnd(bCnt*(1+0.25*(A.k.helixCatalyst||0))*(1+0.05*faceChalMastered()))}
   }
  }
@@ -1186,7 +1192,7 @@ function hit(c,d,i,primary=false){
  if(c.pet||c.boss){const n=Math.round((c.petVal||1)*surge()*(c.boss?singBounty():1)*petCubeMult());S.petCubes+=n;floatText(c.x,c.y+8,`+${n} Pet`,'#7dd3fc')}
  if(c.growth||c.boss){const n=Math.round((c.growthVal||1)*corrDrop()*surge()*(c.boss?singBounty():1));S.growth+=n;say(`+${n} Growth Cube${n>1?'s':''}`);floatText(c.x,c.y-12,`+${n} Growth`,'#ffe66d')}
  if(c.mutant)mutantKill(c);
- if(c.boss){if(hypercubeOpen())cubeObj().essence=(cubeObj().essence||0)+(1+S.realm)*(c.titan?5:1)*(1+0.25*cubeUpg('av'))*(1+0.25*(A.k.helixCatalyst||0))*maxDimMult();shakeT=.15;pulseT=.5;S.bossesKilled++;bossFails=0;bossDrop();if(A.k.collapse&&over>=1){const nextBoss=nextBossWave();skip=Math.max(0,Math.min(1+Math.floor(Math.log10(over))+2*dimLv('blitz'),nextBoss-S.wave-1))}
+ if(c.boss){if(hypercubeOpen())cubeObj().essence=(cubeObj().essence||0)+(1+S.realm)*(c.titan?5:1)*(1+0.25*cubeUpg('av'))*(1+0.25*(A.k.helixCatalyst||0))*maxDimMult()*essMult();shakeT=.15;pulseT=.5;S.bossesKilled++;bossFails=0;bossDrop();if(A.k.collapse&&over>=1){const nextBoss=nextBossWave();skip=Math.max(0,Math.min(1+Math.floor(Math.log10(over))+2*dimLv('blitz'),nextBoss-S.wave-1))}
   if(!S.activeChal&&sk('ksD'))S.legacyPending++;
   if(c.titan&&!S.activeChal){const tr=srnd((1+Math.floor((S.realm||0)/3))*(cubeFace()===5?2:1)*dimBounty()*(1+0.08*anyCharmBonus('talisman',1))*(1+0.06*anyCharmBonus('tusk',1)));S.titanRelics=(S.titanRelics||0)+tr;S.titansKilled=(S.titansKilled||0)+1;if((S.realm||0)>=33&&hypercubeOpen()){const cs=srnd((1+0.25*(A.k.helixCatalyst||0))*(1+0.05*faceChalMastered()));if(cs>0){cubeObj().shards=(cubeObj().shards||0)+cs;if(alive().length<=4)floatText(c.x,c.y-62,`+${cs} Cube Shard`,'#67e8f9')}}floatText(c.x,c.y-46,`+${tr} Titan Relic`,'#f59e0b');say(`⚔ Titan Defeated! +${tr} Titan Relic${tr>1?'s':''}.`)}
   if(!S.activeChal&&S.wave>=CFG.legacyFrom){const n=Math.ceil(legRealmF()*(1+(tW(S.wave)-CFG.legacyFrom)/20)*(1+artEff('alg',.15))*(1+sk('legacy'))*(1+A.s.legacy+aura('leech')+.5*aura('arc'))*corrLegacy()*singEcho()*docLeg()*(1+0.25*dimLv('bounty'))*weekAnomaly().leg*cpLegMult()*(1+0.12*anyCharmBonus('prism',1))*(setOn(5)?1+0.5*setMul():1));S.legacyPending+=n;floatText(c.x,c.y-30,'+Legacy','#c084fc');say('+'+n+' pending Legacy Cubes (paid on Time Warp)')}
@@ -1981,6 +1987,7 @@ function autoCharmPlace(){
  if(norm(out)===norm(S.petCharmEq||{}))return;S.petCharmEq=out;charmDirty();save();
 }
 function sinkStep(on){
+ autoSinks(on);
  if(S.cpMode==='pct'&&cpSync())skills();
  if(on('autotree')&&S.maxWave>=300&&treeSpent()<1000){let g=false;for(let k=0;k<250;k++){const open=TREE.filter(x=>rk(x.id)<maxRank(x)&&(x.parent===null||rk(x.parent)>0)),n=open.find(x=>x.k===24)||open.sort((a,b)=>rk(a.id)-rk(b.id)||a.k-b.k||a.b-b.b)[0];if(!n||cp()<nodeCost(n))break;S.chalNodes[n.id]=rk(n.id)+1;g=true}if(g)skills()}
  if(on('autocharm')&&S.maxWave>=200&&S.petCharms){const sig=(S.doctrine||'none')+'|'+arena().join(',')+'|'+(S.petFrontier||[]).join(',')+'|'+PET_CHARMS.filter(c=>charmLv(c.k)>0).map(c=>c.k).join(',')+'|'+arena().map(id=>(S.petRank[id]||0)+'.'+petAsc(id)).join(',');
@@ -2228,8 +2235,8 @@ function rushExpedition(idx){
 }
 function claimExpedition(idx){if(S.petExp&&S.petExp[idx]&&Date.now()>=S.petExp[idx].end)S.expSeed=(S.expSeed||1)+1;
  const e=S.petExp[idx];if(!e||Date.now()<e.end)return;
- const sh=e.shards*stageShards(S.fStage);
- S.petCubes+=Math.round(e.cubes*petCubeMult());S.shards+=sh;stat('exps');
+ const sh=e.shards*stageShards(S.fStage)*expBoost();
+ S.petCubes+=Math.round(e.cubes*petCubeMult()*expBoost());S.shards+=sh;stat('exps');
  let relMsg='';if((S.realm||0)>=1&&(e.k==='void'||(e.k==='delve'&&e.matches===2))){const tr=Math.round((1+S.realm)*(e.matches===2?2:e.matches===1?1.5:1)*(1+0.06*anyCharmBonus('tusk',1)));S.titanRelics=(S.titanRelics||0)+tr;relMsg=` · +${tr} Titan Relics`}
  const dupMsg=grantPetDupXp(e.dupXp||0);
  let coreMsg='';{const n=e.k==='void'?(e.matches===2?2:1):(e.k==='delve'&&e.matches===2?1:0);for(let i=0;i<n;i++){const t=pick(CORETYPES),tier=Math.min(10,1+Math.floor(rl('coreTier')/5)+Math.floor(rl('coreOverdrive')/2)+Math.floor(ct()/20)),k=t+'_'+tier;S.cores[k]=(S.cores[k]||0)+1;coreNew=true;coreMsg+=` · +Core ${CORE[t].n} T${tier}`}}
@@ -3730,7 +3737,7 @@ const AUTO_TIPS={
  autogrowth:()=>'Auto-Growth: spends Growth Cubes on weapon growth, mutants, mods and skill mastery.',
  autolegacy:()=>'Auto-Legacy: spends Legacy Cubes on Legacy upgrades.',
  autopet:()=>'Auto-Pets: spends up to half of your Temporal income on 10x pet rolls, and every 1s fills empty Arena and Frontier slots (pets you manually remove stay benched for 60s so you can send them on Expeditions).',
- autotemp:()=>'Auto-Temporal: spends Temporal on the Temporal upgrade list.',
+ autotemp:()=>'Auto-Temporal: spends Temporal on the Temporal upgrade list, then buys Chrono Lab levels that cost 5% or less of your Temporal.',
  autofrontier:()=>'Auto-Frontier: buys the cheapest Frontier Shop upgrade each second.',
  autoexp:()=>'Auto-Expeditions: collects finished Expeditions and sends the next.',
  autocharm:()=>'Auto-Pet Charms: Doctrine-aware placement on Arena pets; re-runs on Doctrine, Arena or charm changes (manual changes stick between those).',
@@ -3740,11 +3747,11 @@ const AUTO_TIPS={
  reticle:()=>smartAuto('reticle')?'Auto-Reticle Mk.II (Smart): 1.5 shots/s, priority targets (mutants, bosses, drops) and 50% Sidearm mods. Needs the Mk.II Astral star.':'Auto-Reticle Mk.I (Regular): 1 random shot/s. Unlocked at W1,500. The Mk.II Astral star upgrades it.',
  autoastral:()=>'Auto-Astral Reset: resets when the gain reaches 10% of lifetime Astral, after real progress. Holds briefly for a nearby Minify.',
  autosing:()=>'Auto-Singularity: spends Singularity Shards on Might, Echo and Bounty.',
- autooc:()=>'Auto-Overclock: spends Titan Relics on Artifact Overclock and Relic Mastery.',
- autolaws:()=>'Auto-Reality Laws: spends Dimension Shards on Reality Laws.',
+ autooc:()=>'Auto-Overclock: spends Titan Relics on Artifact Overclock and Relic Mastery, then buys Relic Spikes levels that cost 5% or less of your Titan Relics.',
+ autolaws:()=>'Auto-Reality Laws: spends Dimension Shards on Reality Laws, then buys Rift Velocity levels that cost 5% or less of your Dimension Shards.',
  autominify:()=>'Auto-Minify World: click to cycle OFF / Instant / Dim-First. Instant Minifies as soon as the gate (and R10+ Dimension requirement) is met. Dim-First does not shift Dimensions itself: it holds Minify while you climb to the Dimension gate and waits 90s (10 min max hold; skipped at R25+). Pair with the separate Dim Shift chip for hands-off shifting. Unlocked by an Astral star after Auto-Dimension Shift.',
  autodim:()=>'Auto-Dimension Shift: shifts Dimension when the gate is open and you still need Dimensions to unlock Minify at R10+ (floor(R/4)). Never fires below R10 or once you have enough.',
- autohyper:()=>'Auto-Hypercube: buys the cheapest Cube Upgrade.'
+ autohyper:()=>'Auto-Hypercube: buys the cheapest Cube Upgrade, then Pressure Ward levels that cost 5% or less of your Cube Shards.'
 };
 const autoOpen=()=>!!A.k.autoskill||basicAutoBuy()||basicAutoFeed()||AUTOS.some(([k])=>A.k[k]);
 const autoHas=k=>k==='reticle'?S.maxWave>=1500:k==='autobuy'?(!!A.k.autobuy||basicAutoBuy()):k==='autofeed'?(!!A.k.autofeed||basicAutoFeed()):!!A.k[k];
@@ -3821,7 +3828,7 @@ function slotInfo(n,force){if(n===activeSlot)return {w:S.maxWave,a:S.astralTotal
  const c=_si[n];if(!force&&c&&Date.now()-c.t<6000)return c.v;let v=null;try{const raw=localStorage.getItem(slotKey(n));if(raw){const o=JSON.parse(raw);v={w:o.maxWave||0,a:o.astralTotal||0,p:(o.stats&&o.stats.play)||0,realm:o.realm||0,last:o.last||0}}}catch(e){v=null}_si[n]={t:Date.now(),v};return v}
 const slotText=n=>{const v=slotInfo(n);if(!v)return 'Empty slot (switching here starts a new game)';const h=v.p/3600,ago=v.last?Math.max(0,Math.round((Date.now()-v.last)/60000)):0;return `Best W${fmtW(v.w)} · Realm ${v.realm} · ${fmt(v.a)} Astral · ${h.toFixed(1)}h played`+(v.live?' · live':(ago?` · saved ${ago<90?ago+'m':Math.round(ago/60)+'h'} ago`:''))};
 function exportSlotStr(n){if(n===activeSlot)return exportStr();const raw=slotRaw(n);if(!raw)return null;let o;try{o=JSON.parse(raw)}catch(e){say(`Slot ${n} data is damaged and cannot be exported.`);return null}const b=btoa(unescape(encodeURIComponent(raw)));return `CR1:${sum(b)}:${b}:W${o.maxWave||o.wave||0}-L${Math.floor(o.legacyTotal||0)}-A${o.astralTotal||0}-${new Date().toISOString().slice(0,16).replace('T','_')}`}
-function downloadSlot(n){const x=exportSlotStr(n);if(!x){say('That slot is empty.');return}const v=slotInfo(n),a=el('a');a.href=URL.createObjectURL(new Blob([x],{type:'text/plain'}));a.download=`cube-rift-v23.81-slot${n}-W${v?v.w:0}-A${v?v.a:0}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);if(n===activeSlot){S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}say(`Slot ${n} exported.`)}
+function downloadSlot(n){const x=exportSlotStr(n);if(!x){say('That slot is empty.');return}const v=slotInfo(n),a=el('a');a.href=URL.createObjectURL(new Blob([x],{type:'text/plain'}));a.download=`cube-rift-v23.82-slot${n}-W${v?v.w:0}-A${v?v.a:0}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);if(n===activeSlot){S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}say(`Slot ${n} exported.`)}
 function pickFile(cb){const i=document.createElement('input');i.type='file';i.accept='.txt,.cr1,text/plain';i.style.display='none';i.onchange=()=>{const f=i.files&&i.files[0];if(!f){i.remove();return}const r=new FileReader();r.onload=()=>{i.remove();cb(String(r.result||''))};r.onerror=()=>{i.remove();say('Could not read that file.')};r.readAsText(f)};document.body.append(i);i.click()}
 function importStr(x,n=activeSlot){try{const [tag,h,b]=x.replace(/^[\s"'`]+|[\s"'`]+$/g,'').replace(/\s+/g,'').split(':');if(tag!=='CR1'||sum(b)!==h)throw 0;const d=decodeURIComponent(escape(atob(b))),o=JSON.parse(d);if(!Array.isArray(o.lv))throw 0;
  if(slotRaw(n)&&!confirm(`Replace Slot ${n} (${slotText(n)})? A pre-import backup of it is kept.`))return;
@@ -3973,7 +3980,7 @@ ${PERKS.map((p,i)=>`• ${CFG.weapons[i].n} (maxed): ${p(99)}`).join('\n')}`,`Ke
 • Drop back to Max Cleared (or turn Auto-Climb on) whenever boss kills slow down.`,`Multiplies loot velocity and high-tier Rift Core drops once your DPS outpaces the wave curve.`],
 [4000,'Void Landmarks & Momentum',`• 4 Void Landmarks (W4,000, W7,500, W11,000, W14,000): First clear awards +25 / +60 / +140 / +300 Astral Cubes, a T4–T7 Rift Core, and +10% permanent Overkill Skip & Drop Surge.
 • 25% Momentum Floors: Astral Resets, Dimension Shifts, Minifications, and Cube Shifts start at 25% of your best wave on that Cube Face with full skip rewards.`,`Eliminates slow early-wave rebuilds after major resets.`],
-[5000,'Dimension Shift & Doctrines',`• ♾ Endless sinks (v23.76, never reset, each level costs more): Rift Velocity (Dimension Shards: +2% fire rate, Arena weapons only), Relic Spikes (Titan Relics: boss Armor ×0.99, Arena only), Pressure Ward (Cube Shards: -0.1 orders Face Pressure), Starfall (Astral Cubes: +1% pet attack speed, Arena and Frontier pets), Chrono Lab (Temporal: +2% Research speed). Each sits under its shop's Buy All button.
+[5000,'Dimension Shift & Doctrines',`• ♾ Endless sinks (v23.76, never reset, each level costs more): Rift Velocity (Dimension Shards: +2% fire rate, Arena weapons only), Relic Spikes (Titan Relics: boss Armor ×0.99, Arena only), Pressure Ward (Cube Shards: -0.1 orders Face Pressure; levels past 0 Pressure give +1% Hypercube Essence each), Starfall (Astral Cubes: +1% pet attack speed, Arena and Frontier pets), Chrono Lab (Temporal: +2% Research speed; once all Research is maxed, +1% Expedition Pet Cubes and Frontier Shards instead). Each sits under its shop's Buy All button with a Max button. The shop's auto (Reality Laws, Overclock, Hypercube, Temporal; Auto-Allocate for Starfall once every open star is lit) buys a level whenever it costs 5% or less of what you hold.
 • Research Tier III (after Tier II): Armor Breaking, Pressure Dampening, Gene Lab (breeding), Frontier Command (Frontier only) and Multistrike Echo. Doctrine Matrix research costs half as much.
 • Dimensional Gravity: each Dimension makes late wave HP climb faster (+0.08%/wave), cuts damage from off-colour weapon hits (not Pets, Avatar, matching colours or Prism Shatter) by 1/(1+0.12 x D), and boosts Singularity Shards and Titan Relics by +35% per Dimension (counting your highest Dimension this cube). Doctrines gain +5% potency per Dimension. Three Void Nebula stars soften it. World Minification keeps half your Dimensions (rounded down; Astral Echo adds 20% per level, up to 90%), after the current D pays out; Dimension Shards, Reality Laws and Doctrine stay permanent until a Cube Shift, so farming Dimensions before you Minify trades a harder climb now for stronger payouts and easier Realms later.
 • Dimension Shift (Realm R2+ & W3,000+, +400/Dim, never above 90% of the realm's Minify wave): Awards Dimension Shards for Reality Laws (+100 start wave/lv, +2 overkill skip/lv, +20% Temporal/lv, +25% Legacy/lv, Gravity Anchor: -4% Dim HP slope & +150 start wave/lv, Void Siphon: skipped bosses give +5%/lv Titan Relics and bonus Dim Shards). In Realm R1+ a run never starts above half of that Realm's Minify wave, however high Momentum and these Laws go.
@@ -4019,9 +4026,10 @@ function showMaster(id){const m=MASTERS.find(x=>x[0]===id);if(!m)return;const bx
   el('b',bx,nw?'ok':'',(nw?'● NEW · ':'')+gd[1]);el('div',bx,'',gd[2]);if(gd[3])el('div',bx,'pet-stats','Why: '+gd[3])}
   else el('div',bx,'pet-stats','🔒 '+gd[1]+' (unlocks at '+lockTxt(w)+')')});
  el('button',bx,'','Got it').onclick=closeGuide;bx.hidden=false;if(had){save();ui()}}
-const GAME_VER='v23.81';
+const GAME_VER='v23.82';
 // What's New: newest first. Keep each entry to the few things a returning player must know.
 const WHATS_NEW=[
+ ['v23.82',['♾ <b>Endless sinks</b> now have a <b>Max</b> button, and each shop\'s auto buys sink levels that cost 5% or less of what you hold.','🛡 <b>Pressure Ward</b> keeps paying past 0 Pressure: each extra level gives +1% Hypercube Essence.','⏳ <b>Chrono Lab</b> keeps paying once all Research is maxed: +1% Expedition Pet Cubes and Frontier Shards per level.']],
  ['v23.81',['♾ <b>Endless Rift rewards</b>: every 10 best tiers give <b>+10 CP</b> and raise the CP slider cap by 10 (550 base), so the sliders become an endless power sink.','💠 Core Tiers 11-20 and the Endless Rift arrived in v23.80.','🔧 Face Weapons, endless sinks and Tier III research are unchanged.']],
  ['v23.80',['💠 <b>Core Tiers 11-20</b>: Rift Cores now fuse past Tier 10. Up to T10 it is 3 → 1; then each tier costs 1 more (4 for T11, 5 for T12 ... 13 for T20). Your stockpiled cores finally have a use.','♾ <b>Endless Rift</b>: master all 10 Challenges and 6 Face Trials to open an endless climb that adds a Challenge rule every 10 tiers. Your best tier and wave are your record.','⚡ Fuse All, Auto-Socket Best and Auto-Cores handle the new tiers.']],
  ['v23.79',['🖱 Clicking Dispatch (or any button) no longer makes the Pets panel jump back to the top.','⏳ Auto Time Warp waits on slow Armor waves (v23.78).','🔧 Face Weapons and endless sinks unchanged.']],
@@ -4147,14 +4155,15 @@ head('Save Manager',panel.stats);
  mkSmRow('Utilities');
  btn(()=>'💬 Discord Report',()=>true,()=>{const pm=Math.floor((S.stats.play||0)/60),
   sp=SPLITS.filter(w=>S.splits[w]!==undefined).map(w=>{const v=S.splits[w];if(v<0)return `W${fmtW(w)} cleared`;const q=Math.floor(v/60);return `W${fmtW(w)} ${Math.floor(q/60)}h ${q%60}m`}).join(', ')||'none yet',
-  x=`v23.81 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${fmtW(S.maxWave)} · CP: ${chalDone()}/1550 · Splits: ${sp}\n${exportStr()}`;
+  x=`v23.82 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${fmtW(S.maxWave)} · CP: ${chalDone()}/1550 · Splits: ${sp}\n${exportStr()}`;
   if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>say('Copied Discord feedback report.'),()=>prompt('Copy your report:',x));else prompt('Copy your report:',x)});
  armBtn('erase',()=>'🗑️ Erase Active Slot',()=>true,()=>{try{localStorage.setItem(KEY+'_preImportBackup',JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(fresh()))}catch(e){say('Erase failed: storage blocked.');return}noSave=true;location.reload()},'⚠️ Click again to wipe ALL progress');
  box=smHost;}
 
-head('Changelog (v23.81)',panel.stats,false);
+head('Changelog (v23.82)',panel.stats,false);
 el('button',box,'',"🆕 What's New").onclick=()=>showWhatsNew(true);
 {const CL_TXT=`v23
+• v23.82: Sink upgrades. Max button on every endless sink (buySink up to 1e4). Auto-sinks: Auto-Reality Laws (Rift Velocity), Auto-Overclock (Relic Spikes), Auto-Hypercube (Pressure Ward), Auto-Temporal (Chrono Lab) and Auto-Allocate once all open stars are lit (Starfall) buy a level while it costs <= 5% of the balance (max 50 per tick). Pressure Ward levels past 0 Face Pressure = +1% Hypercube Essence each (wardSpare). Chrono Lab after all Research is maxed = +1% Expedition Pet Cubes and Frontier Shards per level.
 • v23.81: Endless Rift rewards: +10 CP per 10 best Endless tiers (added to Challenge CP, so it also counts for the +0.6%/CP damage and tree/sliders) and the CP slider pool cap rises from 550 by +10 per 10 best tiers (cpCap()); slider max, Max button, totals and tooltips follow it.
 • v23.80: Core tiers 11-20 (CORE_MAX 20; fuse cost 3 up to T10, then T10->11 4, T11->12 5 ... T19->20 13; Fuse All / Auto-Socket / Auto-Cores / socket picker / save validation extended; drops still top out at T10). Endless Rift (challenge 16): unlocks after all 10 Challenges and 6 Face Trials are mastered; starts at wave 1, tier T target wave 500 + 300·T, every 10 tiers one more Challenge rule stacks (order: No Mods, 0.25× Gold, 15s Boss, No Growth, Weapons 1–3, Prism Blind, 3× Boss HP, No Arena Pet, Click + Sidearm); no CP; best tier and wave saved as a local record. Blitz Overkill gives +2 tiers here too.
 • v23.79: Scroll fix: every button click now keeps the scroll position of the left column, the panels and the side bar (restored right after the click and on the next frame), so dispatching an Expedition (which changes the panel height) no longer jumps the panel to the top. Expedition squad picks and Clear do the same.
@@ -4476,7 +4485,7 @@ function ui(){
   +(hs('relic',(S.titanRelics||0)>0||(S.titansKilled||0)>0)?P('gold','relic',`Relics ${fmt(S.titanRelics||0)}`):'')
   +(hs('dim',(S.dim||0)>0||canDimShift())?P('','dim',`Dim D${S.dim||0}${canDimShift()?' ★':''}`,`color:${dCol};border-color:${dCol}`,`Dimension D${S.dim||0}${canDimShift()?' (shift ready)':''}`):'')
   +(hs('ds',(S.dimShards||0)>0||(S.dim||0)>0)?P('','ds',`DS ${fmt(S.dimShards||0)}`,'color:#e879f9',`Dimension Shards ${fmt(S.dimShards||0)}`):'')
-  +`<span class="hpill accent ver">v23.81</span>`;
+  +`<span class="hpill accent ver">v23.82</span>`;
  if(hud!==lastHud)$('hud').innerHTML=lastHud=hud;
  tabBtns.forEach(o=>{o.b.hidden=(o.k==='pets'||o.k==='chal')&&S.maxWave<o.w;o.b.classList.toggle('on',v===o.k);o.b.classList.toggle('lock',S.maxWave<o.w);o.b.classList.toggle('new',S.maxWave>=o.w&&!S.seen[o.k]||o.k==='stats'&&MASTERS.some(m=>mUnread(m)>0));panel[o.k].hidden=v!==o.k});
  const lane=v==='pets'&&open&&S.maxWave<200;
