@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v23.86</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v23.87</title>
 <style>
 body{margin:0;background:#10131c;color:#e8ecf5;font:14px system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px;padding:10px}
 #left{flex:2 1 460px}#side{order:-1;flex:1 1 300px;max-height:96vh;overflow:auto}
@@ -275,7 +275,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 <div id="splash">
   <canvas id="splashCv" width="140" height="140"></canvas>
   <h1>CUBE RIFT</h1>
-  <div class="sp-ver">VERSION v23.86</div>
+  <div class="sp-ver">VERSION v23.87</div>
   <div id="splashBarWrap"><div id="splashBar"></div></div>
   <div id="splashStatus">18% · Loading Save & Theme...</div>
   <button id="splashEnter" disabled>Enter Cube Rift</button>
@@ -330,7 +330,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 <div id="side"></div>
 <div id="saver" hidden style="position:fixed;inset:0;z-index:20;background:#03050a;color:#94a3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;user-select:none;cursor:pointer">
 <div id="saverBox" style="border:1px solid #1e293b;background:#090d16;border-radius:12px;padding:18px 24px;box-sizing:border-box;min-width:min(290px,92vw);max-width:92vw;overflow-wrap:anywhere;text-align:center;box-shadow:0 0 40px rgba(56,189,248,0.08)">
-<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v23.86 · POWER-SAVE SCREENSAVER</div>
+<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v23.87 · POWER-SAVE SCREENSAVER</div>
 <div id="saverLive" style="font-size:13px;line-height:1.7;color:#e2e8f0;font-variant-numeric:tabular-nums"></div>
 <div style="margin-top:10px;font-size:11px;color:#64748b">100% Live Web Worker Simulation Active · Click or press any key to wake</div>
 </div></div>
@@ -447,6 +447,8 @@ function lockLoadout(){const used=new Set();S.loadout=(S.nextLoadout||[]).slice(
 function mergeSave(base,d){
  if(!d||typeof d!=='object'||Array.isArray(d))return base;
  const fin=v=>typeof v==='number'&&isFinite(v),isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+ // v23.87: mergeSave runs at boot before PETS/isPet exist (TDZ), so fall back to an id-shape check there; boot re-checks after isPet.
+ const petIdOk=id=>{try{return isPet(id)}catch(e){return /^(h_)?[a-z]+(_[a-z]+)?$/.test(id)}};
  const eqOk=e=>Array.isArray(e)&&e.length===7&&e.every(x=>Array.isArray(x)&&x.every(k=>typeof k==='string'));
  const ids=(b,max)=>[...new Set(b.filter(x=>Number.isInteger(x)&&x>=0&&x<max))];
  {const chv=v=>{if(v===true)return 1;if(typeof v==='string'&&v.trim()!==''&&isFinite(+v))v=+v;if(isObj(v))v=v.lv??v.level??v.rank??v.count;return fin(v)&&v>0?Math.floor(v):0};
@@ -478,7 +480,7 @@ function mergeSave(base,d){
   else if(k==='resetLogs'){if(isObj(b))for(const t of ['warp','astral','dim','minify','face'])if(Array.isArray(b[t]))base.resetLogs[t]=b[t].filter(e=>Array.isArray(e)&&e.length===5&&e.every(fin)).slice(-10)}
   else if(k==='petActive'||k==='petFrontier'){if(Array.isArray(b))base[k]=b.filter(x=>typeof x==='string')}
  else if(k==='keybinds'){if(isObj(b)){const kb=KB_DEF(),def=KB_DEF(),used=new Set();for(const a of Object.keys(def)){const c=b[a];if(typeof c==='string'&&KB_RE.test(c)&&!used.has(c)){kb[a]=c;used.add(c)}}const u2=new Set(Object.values(kb));if(u2.size===Object.keys(kb).length)base.keybinds=kb}}
- else if(k==='petExp'){if(Array.isArray(b))base.petExp=b.filter(e=>isObj(e)&&typeof e.k==='string'&&typeof e.n==='string'&&Array.isArray(e.pets)&&fin(e.end)&&fin(e.cubes)&&fin(e.shards)).map(e=>{const o={...e,pets:e.pets.filter(id=>typeof id==='string'&&PETS[id])},nn=(f,lo,hi)=>{if(fin(o[f]))o[f]=Math.min(hi,Math.max(lo,o[f]))};nn('dupXp',0,Infinity);nn('charmPct',0,1);nn('matches',0,2);nn('rush',0,1e6);nn('start',0,Infinity);nn('durSec',1,Infinity);return o}).filter(e=>e.pets.length).slice(0,2)}
+ else if(k==='petExp'){if(Array.isArray(b))base.petExp=b.filter(e=>isObj(e)&&typeof e.k==='string'&&typeof e.n==='string'&&Array.isArray(e.pets)&&fin(e.end)&&fin(e.cubes)&&fin(e.shards)).map(e=>{const o={...e,pets:e.pets.filter(id=>typeof id==='string'&&petIdOk(id))},nn=(f,lo,hi)=>{if(fin(o[f]))o[f]=Math.min(hi,Math.max(lo,o[f]))};nn('dupXp',0,Infinity);nn('charmPct',0,1);nn('matches',0,2);nn('rush',0,1e6);nn('start',0,Infinity);nn('durSec',1,Infinity);return o}).filter(e=>e.pets.length).slice(0,2)}
  else if(k==='petCharms'&&isObj(b)){for(const ck of Object.keys(b))if(fin(b[ck])&&b[ck]>0)base.petCharms[ck]=Math.floor(b[ck])}
  else if(k==='petCharmEq'&&isObj(b)){const seen=new Set();for(const pk of Object.keys(b)){const l=(Array.isArray(b[pk])?b[pk]:[b[pk]]).filter(x=>typeof x==='string'&&x&&!seen.has(x)).slice(0,2);l.forEach(x=>seen.add(x));if(l.length)base.petCharmEq[pk]=l}}
  else if(k==='fBless'){if(b===null||['shards','dps','xp'].includes(b))base.fBless=b}
@@ -2105,6 +2107,7 @@ const HYF=()=>.575+.01*rl('breedLab'),BREED_RANK=25;
 const PET_ORD=Object.keys(PETS);
 const isHy=id=>typeof id==='string'&&/^h_[a-z]+_[a-z]+$/.test(id)&&(()=>{const q=id.split('_');return !!PETS[q[1]]&&!!PETS[q[2]]&&q[1]!==q[2]})();
 const isPet=id=>!!PETS[id]||isHy(id);
+if(Array.isArray(S.petExp))S.petExp=S.petExp.map(e=>({...e,pets:(e.pets||[]).filter(isPet)})).filter(e=>e.pets.length);
 const hyPar=id=>id.split('_').slice(1,3);
 const hyKey=(a,b)=>PET_ORD.indexOf(a)<PET_ORD.indexOf(b)?`h_${a}_${b}`:`h_${b}_${a}`;
 const hySt=id=>hyPar(id)[(S.hybSt&&S.hybSt[id])?1:0];
@@ -3886,7 +3889,7 @@ function slotInfo(n,force){if(n===activeSlot)return {w:S.maxWave,a:S.astralTotal
  const c=_si[n];if(!force&&c&&Date.now()-c.t<6000)return c.v;let v=null;try{const raw=localStorage.getItem(slotKey(n));if(raw){const o=JSON.parse(raw);v={w:o.maxWave||0,a:o.astralTotal||0,p:(o.stats&&o.stats.play)||0,realm:o.realm||0,last:o.last||0}}}catch(e){v=null}_si[n]={t:Date.now(),v};return v}
 const slotText=n=>{const v=slotInfo(n);if(!v)return 'Empty slot (switching here starts a new game)';const h=v.p/3600,ago=v.last?Math.max(0,Math.round((Date.now()-v.last)/60000)):0;return `Best W${fmtW(v.w)} · Realm ${v.realm} · ${fmt(v.a)} Astral · ${h.toFixed(1)}h played`+(v.live?' · live':(ago?` · saved ${ago<90?ago+'m':Math.round(ago/60)+'h'} ago`:''))};
 function exportSlotStr(n){if(n===activeSlot)return exportStr();const raw=slotRaw(n);if(!raw)return null;let o;try{o=JSON.parse(raw)}catch(e){say(`Slot ${n} data is damaged and cannot be exported.`);return null}const b=btoa(unescape(encodeURIComponent(raw)));return `CR1:${sum(b)}:${b}:W${o.maxWave||o.wave||0}-L${Math.floor(o.legacyTotal||0)}-A${o.astralTotal||0}-${new Date().toISOString().slice(0,16).replace('T','_')}`}
-function downloadSlot(n){const x=exportSlotStr(n);if(!x){say('That slot is empty.');return}const v=slotInfo(n),a=el('a');a.href=URL.createObjectURL(new Blob([x],{type:'text/plain'}));a.download=`cube-rift-v23.86-slot${n}-W${v?v.w:0}-A${v?v.a:0}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);if(n===activeSlot){S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}say(`Slot ${n} exported.`)}
+function downloadSlot(n){const x=exportSlotStr(n);if(!x){say('That slot is empty.');return}const v=slotInfo(n),a=el('a');a.href=URL.createObjectURL(new Blob([x],{type:'text/plain'}));a.download=`cube-rift-v23.87-slot${n}-W${v?v.w:0}-A${v?v.a:0}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);if(n===activeSlot){S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}say(`Slot ${n} exported.`)}
 function pickFile(cb){const i=document.createElement('input');i.type='file';i.accept='.txt,.cr1,text/plain';i.style.display='none';i.onchange=()=>{const f=i.files&&i.files[0];if(!f){i.remove();return}const r=new FileReader();r.onload=()=>{i.remove();cb(String(r.result||''))};r.onerror=()=>{i.remove();say('Could not read that file.')};r.readAsText(f)};document.body.append(i);i.click()}
 function importStr(x,n=activeSlot){try{const [tag,h,b]=x.replace(/^[\s"'`]+|[\s"'`]+$/g,'').replace(/\s+/g,'').split(':');if(tag!=='CR1'||sum(b)!==h)throw 0;const d=decodeURIComponent(escape(atob(b))),o=JSON.parse(d);if(!Array.isArray(o.lv))throw 0;
  if(slotRaw(n)&&!confirm(`Replace Slot ${n} (${slotText(n)})? A pre-import backup of it is kept.`))return;
@@ -4085,9 +4088,10 @@ function showMaster(id){const m=MASTERS.find(x=>x[0]===id);if(!m)return;const bx
   el('b',bx,nw?'ok':'',(nw?'● NEW · ':'')+gd[1]);el('div',bx,'',gd[2]);if(gd[3])el('div',bx,'pet-stats','Why: '+gd[3])}
   else el('div',bx,'pet-stats','🔒 '+gd[1]+' (unlocks at '+lockTxt(w)+')')});
  el('button',bx,'','Got it').onclick=closeGuide;bx.hidden=false;if(had){save();ui()}}
-const GAME_VER='v23.86';
+const GAME_VER='v23.87';
 // What's New: newest first. Keep each entry to the few things a returning player must know.
 const WHATS_NEW=[
+ ['v23.87',['🛠️ <b>Save fix</b>: a save with a pet expedition running now loads. If your game restarted after a reload, try Save Manager → Restore pre-import.']],
  ['v23.86',['🛒 <b>Buy All saves for new weapons</b>: it buys a new weapon as soon as you can afford it, and saves gold for the next one once it costs no more than twice your gold.','🤖 Regular Auto-Buy now unlocks at Wave 50 (or your first Time Warp).','💥 Damage numbers and bigger shots (toggle in Stats & Settings); tips wait for bosses and show one at a time.','📱 Phone fixes: buy panels right under the arena, steady hold-to-fire, no zoom on typing, bigger buttons and text, tap for info, and a side-by-side landscape layout.']],
  ['v23.85',['🖱 <b>Galaxy on the star map</b>: click a swirl to see its specialty and next price, then buy 1 or 10 stars right there.','✨ The selected swirl is ringed, and its next star pulses.','🔧 Prestige -> Astral buttons still work, and the 5,500-star tree is unchanged.']],
  ['v23.84',['🌌 <b>The Galaxy</b>: once all 5,500 stars are lit, 10 swirls of 1,000 stars open past the Helix tentacles (Prestige -> Astral, and on the star map).','✦ Each swirl has its own specialty. Every star raises the price of the other nine swirls, so choose your mastery.','🔧 The 5,500-star tree is unchanged, and Galaxy stars never reset.']],
@@ -4219,14 +4223,15 @@ head('Save Manager',panel.stats);
  mkSmRow('Utilities');
  btn(()=>'💬 Discord Report',()=>true,()=>{const pm=Math.floor((S.stats.play||0)/60),
   sp=SPLITS.filter(w=>S.splits[w]!==undefined).map(w=>{const v=S.splits[w];if(v<0)return `W${fmtW(w)} cleared`;const q=Math.floor(v/60);return `W${fmtW(w)} ${Math.floor(q/60)}h ${q%60}m`}).join(', ')||'none yet',
-  x=`v23.86 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${fmtW(S.maxWave)} · CP: ${chalDone()}/1550 · Splits: ${sp}\n${exportStr()}`;
+  x=`v23.87 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${fmtW(S.maxWave)} · CP: ${chalDone()}/1550 · Splits: ${sp}\n${exportStr()}`;
   if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>say('Copied Discord feedback report.'),()=>prompt('Copy your report:',x));else prompt('Copy your report:',x)});
  armBtn('erase',()=>'🗑️ Erase Active Slot',()=>true,()=>{try{localStorage.setItem(KEY+'_preImportBackup',JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(fresh()))}catch(e){say('Erase failed: storage blocked.');return}noSave=true;location.reload()},'⚠️ Click again to wipe ALL progress');
  box=smHost;}
 
-head('Changelog (v23.86)',panel.stats,false);
+head('Changelog (v23.87)',panel.stats,false);
 el('button',box,'',"🆕 What's New").onclick=()=>showWhatsNew(true);
 {const CL_TXT=`v23
+• v23.87: Save fix. mergeSave read PETS before it was declared, so any save with a running expedition (petExp) failed at boot and a new game started (v23.82-v23.86). Now checks pet ids by shape at boot and with isPet after; hybrids on expeditions are kept.
 • v23.86: Fun test + mobile audit. maxAll buys Lv 0 weapons first and keeps the next new weapon's price in reserve while it is within 2x gold (nextNewW). Regular Auto-Buy unlocks at maxWave 50 or the first warp. Damage numbers on primary hits (S.dmgNums, throttled, max 8) and primary shots r 6.5. HUD: Legacy pill from W50 with a base-rate estimate before W100, Pet from W150, Temporal from W100. Auto guides wait 20 s after closing and skip boss waves; they sit at the arena bottom. Touch: S.tapInfo (on for coarse pointers, saved) shows button and HUD tips on tap; no key labels or mouse wording on touch; mobile CSS drops #panels min-height, canvas touch-action:none, 16px inputs, 40px Void/skill/stage buttons, landscape side-by-side layout; bigger canvas text on narrow screens; Reset to Stage 1 moved to the end of the stage row.
 • v23.85: Galaxy click-to-buy. Clicking within a swirl on the star map (galAt; tree stars win first) selects it (galSel); the star card shows its effect, count and next cost with Buy next star and Buy 10 (mGal10). Selected swirl ringed, next star pulses. Clear, closing or clicking empty space deselects.
 • v23.84: Galaxy. After all 5,500 stars are lit (S.galOpen, set in rebuild), 10 swirls x 1,000 stars (S.gal counts, never reset). Cost 1e6 x 1.01^own x 1.005^others Astral. Specialties hook dmgMult, goldMult, petGlobal, fDPS, tRate, multi(), Dim Shift DS, Titan Relics, helixCatalyst sites (Essence/Cube Shards), Minify Singularity. Drawn on the star map past the tentacle tips; buy buttons under Starfall; Fit view includes the Galaxy.
@@ -4555,7 +4560,7 @@ function ui(){
   +(hs('relic',(S.titanRelics||0)>0||(S.titansKilled||0)>0)?P('gold','relic',`Relics ${fmt(S.titanRelics||0)}`):'')
   +(hs('dim',(S.dim||0)>0||canDimShift())?P('','dim',`Dim D${S.dim||0}${canDimShift()?' ★':''}`,`color:${dCol};border-color:${dCol}`,`Dimension D${S.dim||0}${canDimShift()?' (shift ready)':''}`):'')
   +(hs('ds',(S.dimShards||0)>0||(S.dim||0)>0)?P('','ds',`DS ${fmt(S.dimShards||0)}`,'color:#e879f9',`Dimension Shards ${fmt(S.dimShards||0)}`):'')
-  +`<span class="hpill accent ver">v23.86</span>`;
+  +`<span class="hpill accent ver">v23.87</span>`;
  if(hud!==lastHud)$('hud').innerHTML=lastHud=hud;
  tabBtns.forEach(o=>{o.b.hidden=(o.k==='pets'||o.k==='chal')&&S.maxWave<o.w;o.b.classList.toggle('on',v===o.k);o.b.classList.toggle('lock',S.maxWave<o.w);o.b.classList.toggle('new',S.maxWave>=o.w&&!S.seen[o.k]||o.k==='stats'&&MASTERS.some(m=>mUnread(m)>0));panel[o.k].hidden=v!==o.k});
  const lane=v==='pets'&&open&&S.maxWave<200;

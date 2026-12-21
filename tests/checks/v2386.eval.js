@@ -23,5 +23,5 @@ showGuide(1,false,true);closeGuide();S.tipsSeen={};checkGuides();ok('next guide 
 ok('arena touch-action none',getComputedStyle($('c')).touchAction==='none',getComputedStyle($('c')).touchAction);
 const st=btns.filter(o=>o.b.parentElement&&o.b.parentElement.classList.contains('stage-row')).map(o=>String(o.label()));const iR=st.findIndex(t=>/Reset to Stage 1/.test(t)),iP=st.indexOf('Stage +1');
 ok('Reset to Stage 1 sits after Stage +1',iR>iP&&iP>=0,st);
-ok('version v23.86',GAME_VER==='v23.86',GAME_VER);
+ok('version v23.86 or later',(([a,b])=>a>23||a===23&&b>=86)(GAME_VER.slice(1).split('.').map(Number)),GAME_VER);
 return R})()
