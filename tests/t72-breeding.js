@@ -25,7 +25,7 @@ await p.getByText('Pets & Frontier',{exact:true}).first().click();await p.waitFo
 await p.locator('button',{hasText:'Breeding'}).first().click();await p.waitForTimeout(600);
 r=await p.evaluate(()=>{const t=document.body.innerText;return {cx:/Breeding Codex \(66/.test(t),hy:/Spark-Arc/.test(t),style:/Style: Arc/.test(t)}});
 ok('breeding UI + hybrid card',r.cx&&r.hy&&r.style,JSON.stringify(r));
-await p.screenshot({path:'/home/claude/shots/breed.png'});
+await p.screenshot({path:require('path').join(process.env.SHOT_DIR||'shots','breed.png')});
 await p.evaluate(()=>{window.confirm=()=>true;releaseHy('h_spark_arc');ui()});await p.waitForTimeout(300);
 r=await p.evaluate(()=>({own:!!S.petRank.h_spark_arc,cards:[...document.querySelectorAll('.pet-card b')].filter(e=>/Spark-Arc/.test(e.textContent)).length,cx:S.breedN.h_spark_arc}));
 ok('release removes card, codex kept',!r.own&&r.cards===0&&r.cx===1,JSON.stringify(r));

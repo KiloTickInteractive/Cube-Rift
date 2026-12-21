@@ -2,7 +2,7 @@ const {chromium}=require('playwright');let f=0;const ok=(n,c,x='')=>{if(!c)f++;c
 (async()=>{const b=await chromium.launch(),p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+process.argv[2]);await p.waitForTimeout(400);await p.getByText('Enter Cube Rift').first().click();await p.waitForTimeout(1200);
 let r=await p.evaluate(()=>{closeGuide();return {g:[GATE(0),GATE(12),GATE(13),GATE(17),GATE(20),GATE(33)],m0:multi()}});
-ok('gates',JSON.stringify(r.g)==='[100,172,198,302,326,430]',JSON.stringify(r));ok('multi base 1',r.m0===1);
+ok('gates (v23.83 slope: +5/Realm above R17)',JSON.stringify(r.g)==='[100,172,198,302,317,382]',JSON.stringify(r));ok('multi base 1',r.m0===1);
 r=await p.evaluate(()=>{S.activeChal=null;S.realm=20;S.dim=8;const cw=capWave();S.wave=waveAtOrd(ARM.cap+45);S.farm=true;spawn();const c=cubes[0];const o={cw,L:logHpAt(S.wave),ar:c.ar,arM:c.arM,hp0:c.hp};
  hit(c,1e300);o.ar1=c.ar;o.hp1=c.hp;S.singUpg.multi=4;hit(c,1e300);o.ar2=c.ar;hit(c,1e297);o.ar3=c.ar;
  c.arT=0;step(1.5);o.reg0=c.ar;step(1);step(1);o.reg1=c.ar;
