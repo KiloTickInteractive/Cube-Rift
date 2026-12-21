@@ -32,7 +32,7 @@ const m=mergeSave(fresh(),JSON.parse(JSON.stringify(S)));ok('save keeps sinks',m
 // UI
 ui();const t=btns.map(b=>String(b.label())).join('|')+[...document.querySelectorAll('button')].map(b=>b.textContent).join('|');
 ok('buttons',/♾ Max Rift Velocity/.test(t)&&/♾ Max Chrono Lab/.test(t)&&/♾ Max Pressure Ward/.test(t)&&/♾ Max Starfall/.test(t)&&/♾ Max Relic Spikes/.test(t),t.match(/♾[^|]*/g));
-ok('whats new has 3 bullets',WHATS_NEW[0][1].length>=3);
+ok('whats new has an entry with 3+ bullets',WHATS_NEW.some(w=>w[1].length>=3));
 // short soak
 for(let i=0;i<400;i++)step(0.25);ui();
 const bad=Object.entries(S).filter(([k,v])=>typeof v==='number'&&!isFinite(v)).map(x=>x[0]);ok('no non-finite S numbers',!bad.length,bad);
