@@ -1,0 +1,52 @@
+name: Cube Rift tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "Build to test, as a path in the repo (for example cube-rift-v23.84.html)"
+        required: false
+        default: "index.html"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Pick builds to test
+        id: pick
+        env:
+          INPUT_FILE: ${{ github.event.inputs.file }}
+        run: |
+          files="index.html"
+          if [ -n "${INPUT_FILE:-}" ]; then
+            files="$INPUT_FILE"
+          else
+            changed=$(git diff --name-only HEAD~1 HEAD -- 'cube-rift-v*.html' 2>/dev/null | tr '\n' ' ')
+            files="index.html $changed"
+          fi
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "Testing: $files"
+      - name: Run regress and all tests
+        env:
+          FILES: ${{ steps.pick.outputs.files }}
+        run: bash tests/run-all.sh $FILES
+      - name: Keep logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs
+          path: shots/
+          retention-days: 14

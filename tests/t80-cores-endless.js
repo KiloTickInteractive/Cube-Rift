@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');let f=0;const ok=(n,c,x='')=>{if(!c)f++;console.log((c?'PASS ':'FAIL ')+n+(c?'':' -> '+x))};
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[2]);await p.waitForTimeout(300);await p.getByText('Enter Cube Rift').first().click();await p.waitForTimeout(900);
+let r=await p.evaluate(()=>{closeGuide();const o={};S.maxWave=5000;S.cores={crimson_19:13,crimson_10:9,crimson_9:3};
+ o.ft=fuseTier('crimson');fuse('crimson',19);o.t20=coreCount('crimson',20)===1&&!coreCount('crimson',19);fuseAll();o.after=JSON.stringify(S.cores);
+ o.cost=[fuseCost(9),fuseCost(10),fuseCost(11),fuseCost(19)];o.save=Object.keys(mergeSave(fresh(),{cores:{azure_15:2,azure_21:1}}).cores).join(',');
+ S.wCores[1]=['crimson_20',''];o.cv=coreVal(1,'crimson');
+ o.lock=endlessOpen();S.chalProgress=Array(10).fill(125);S.faceChalProgress=Array(6).fill(50);o.open=endlessOpen();
+ startChal(ENDLESS);o.w=S.wave;o.t=S.activeChal.t;o.m0=endMods().length;o.fc=isFaceChal();
+ S.activeChal.t=25;o.mods=endMods().join(',');o.ch=[ch(0),ch(4),ch(5),ch(9)];o.tg=target();
+ S.wave=o.tg+1;lastRatio=1;chalCleared();o.t2=S.activeChal.t;o.best=S.endlessT;ui();o.banner=$('banner').textContent;
+ const m=mergeSave(fresh(),JSON.parse(JSON.stringify(S)));o.ac=m.activeChal&&m.activeChal.c+':'+m.activeChal.t;
+ endChal(false);o.after2=[S.activeChal,S.endlessT,S.endlessBW>1];return o});
+console.log(JSON.stringify(r));
+ok('fuse 13 T19 -> T20',r.t20);ok('fuse costs',JSON.stringify(r.cost)==='[3,4,5,13]');ok('fuseAll T10x9 -> 2 T11 (4 each)',/crimson_11":2/.test(r.after)&&/crimson_10":2/.test(r.after),r.after);
+ok('save keeps T15',r.save.includes('azure_15'),r.save);ok('T20 core value 20',Math.abs(r.cv/20-Math.round(r.cv/20))<1e-9&&r.cv>=20,r.cv);
+ok('endless locked then open',!r.lock&&r.open);ok('starts wave 1 t0 no mods, not face trial',r.w===1&&r.t===0&&r.m0===0&&!r.fc);
+ok('T25 rules: No Mods + Drought',r.mods==='0,4'&&JSON.stringify(r.ch)==='[true,true,false,false]',r.mods+JSON.stringify(r.ch));
+ok('target 500+300t',r.tg===8000,r.tg);ok('tier clear increments + record',r.t2===26&&r.best===26,JSON.stringify([r.t2,r.best]));
+ok('banner',/Endless Rift T27/.test(r.banner),r.banner);ok('save active endless',r.ac==='16:26',r.ac);ok('end keeps record',r.after2[0]===null&&r.after2[1]===26&&r.after2[2]);
+await p.getByText('Challenges',{exact:true}).first().click();await p.waitForTimeout(400);
+r=await p.evaluate(()=>/Endless Rift/.test(document.body.innerText)&&/Best T26/.test(document.body.innerText));ok('endless card shows record',r);
+ok('no errors',errs.length===0,errs.join('|'));await b.close();process.exit(f?1:0)})()
