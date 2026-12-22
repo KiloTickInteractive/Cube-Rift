@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v23.87</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cube Rift v23.88</title>
 <style>
 body{margin:0;background:#10131c;color:#e8ecf5;font:14px system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:10px;padding:10px}
 #left{flex:2 1 460px}#side{order:-1;flex:1 1 300px;max-height:96vh;overflow:auto}
@@ -219,7 +219,7 @@ body.view-pets #c{max-height:33dvh!important;min-height:175px!important;width:mi
 .pet-card.sel,.pet-grid2 .pet-card.sel{border-color:#7ee2a0;background:#18231f}
 .pet-card .inline button{font-size:11px!important;min-height:28px!important;border-radius:999px!important}
 .chal-tabs button{padding:4px 12px;font-weight:400;font-size:12px}
-.clv{margin:2px 0;border:1px solid var(--border);border-radius:6px;padding:2px 8px}.clv>summary{cursor:pointer;font-size:12px;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clv[open]>summary{white-space:normal;font-weight:700}
+.clg{margin:4px 0;border:1px solid var(--border);border-radius:8px;padding:3px 8px}.clg>summary{cursor:pointer;font-weight:700;font-size:13px;padding:3px 0}.clv{margin:2px 0;border:1px solid var(--border);border-radius:6px;padding:2px 8px}.clv>summary{cursor:pointer;font-size:12px;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clv[open]>summary{white-space:normal;font-weight:700}
 .cxcat{margin:3px 0;border:1px solid var(--border);border-radius:8px;padding:2px 8px}.cxcat>summary{cursor:pointer;font-size:12px;padding:3px 0}.cxcat.done>summary{color:var(--growth)}
 .splitchip{border-radius:999px;border-color:#1e293b;background:#0f1626;padding:4px 10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .splitgrid{grid-template-columns:repeat(auto-fill,minmax(178px,1fr))!important}
@@ -275,7 +275,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 <div id="splash">
   <canvas id="splashCv" width="140" height="140"></canvas>
   <h1>CUBE RIFT</h1>
-  <div class="sp-ver">VERSION v23.87</div>
+  <div class="sp-ver">VERSION v23.88</div>
   <div id="splashBarWrap"><div id="splashBar"></div></div>
   <div id="splashStatus">18% · Loading Save & Theme...</div>
   <button id="splashEnter" disabled>Enter Cube Rift</button>
@@ -330,7 +330,7 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 <div id="side"></div>
 <div id="saver" hidden style="position:fixed;inset:0;z-index:20;background:#03050a;color:#94a3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;user-select:none;cursor:pointer">
 <div id="saverBox" style="border:1px solid #1e293b;background:#090d16;border-radius:12px;padding:18px 24px;box-sizing:border-box;min-width:min(290px,92vw);max-width:92vw;overflow-wrap:anywhere;text-align:center;box-shadow:0 0 40px rgba(56,189,248,0.08)">
-<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v23.87 · POWER-SAVE SCREENSAVER</div>
+<div style="color:#38bdf8;font-weight:700;letter-spacing:.08em;font-size:12px;margin-bottom:6px">CUBE RIFT v23.88 · POWER-SAVE SCREENSAVER</div>
 <div id="saverLive" style="font-size:13px;line-height:1.7;color:#e2e8f0;font-variant-numeric:tabular-nums"></div>
 <div style="margin-top:10px;font-size:11px;color:#64748b">100% Live Web Worker Simulation Active · Click or press any key to wake</div>
 </div></div>
@@ -399,7 +399,14 @@ const CUR_KEYS=['gold','shards','temporal','petCubes','titanRelics','dimShards',
 function capCur(){for(const k of CUR_KEYS){const v=S[k];if(typeof v==='number'&&!(v<=1e300))S[k]=v>1e300||v===Infinity?1e300:0}const c=S.cube;if(c&&!(c.shards<=1e300))c.shards=c.shards>1e300?1e300:0}
 let hitRate=0,_hitN=0,_hitT=0,armFat={w:0,n:0}; // v23.75 Armor Fatigue: each escape at the same boss wave strips 15% of its bosses' Armor (min 5%)
 const armFatF=w=>(0.99**sinkLv('spike'))*(armFat.w===w&&armFat.n>0?Math.max(0.05,0.85**armFat.n):1);
-function multi(){let m=1+0.25*((S.singUpg&&S.singUpg.multi)||0)+GAL[5][3]*galN(5);try{if(charmSets()[1])m+=setMul();if(isActive('sigil'))m+=2+0.25*(charmEff('sigil')-1)}catch(e){}return m*(1+0.03*rl('msEcho'))}
+// v23.88 Breach Momentum (Face 1 only): each new Armor wave cleared this Realm gives +0.5% Multistrike, up to +50%; resets on Minify (and on any Realm, Face or depth change)
+const BREACH={per:0.005,cap:0.5};
+const breachKey=()=>cubeDepth()+'|'+(S.realm||0);
+const breachN=()=>S.breachK===breachKey()?(S.breach||0):0;
+const breachOn=()=>!S.activeChal&&cubeFace()===0;
+const breachPct=()=>breachOn()?Math.min(BREACH.cap,BREACH.per*breachN()):0;
+function breachClear(w){if(!breachOn()||w<capWave()||logHpAt(w)<ARM.cap)return;if(S.breachK!==breachKey()){S.breachK=breachKey();S.breach=0;S.breachW=0}if(w<=(S.breachW||0))return;S.breachW=w;const was=breachPct();S.breach=(S.breach||0)+1;const now=breachPct();if(now>was&&(Math.round(now*100)%10===0))say(now>=BREACH.cap?`🛡 Breach Momentum maxed: +${Math.round(now*100)}% Multistrike until you Minify.`:`🛡 Breach Momentum +${Math.round(now*100)}% Multistrike (${S.breach} Armor waves this Realm).`)}
+function multi(){let m=1+0.25*((S.singUpg&&S.singUpg.multi)||0)+GAL[5][3]*galN(5);try{if(charmSets()[1])m+=setMul();if(isActive('sigil'))m+=2+0.25*(charmEff('sigil')-1)}catch(e){}return m*(1+0.03*rl('msEcho'))*(1+breachPct())}
 const armorSecs=(w,boss)=>{const L=logHpAt(w);if(L<ARM.cap-3)return 0;const n=boss?1+(S.activeChal?0:(S.realm||0)):Math.min(CFG.maxCubes,1+Math.floor((w-1)/CFG.growEvery)+(w-1)%10),a=armorFor(L+(boss?Math.log10(CFG.bossHp):0))*(boss?Math.sqrt(n)*armFatF(w):n);return a<=0?0:a/Math.max(1e-9,hitRate*multi())};
 const cubeLbl=c=>c.ar>0?'🛡'+fmt(Math.ceil(c.ar)):fmt(c.hp);
 const goldFor=hp=>CFG.gold*CFG.hp*(hp/CFG.hp)**CFG.goldPow;
@@ -799,7 +806,7 @@ function minifyWorld(){
  _minHoldT=_minGateT=0;
  if(S.preBossPreset)restorePre();
  const gain=minifyGain(),j=minifyJump(),permN=keepPermNodes([]);
- S.realm=(S.realm||0)+j;S.singularity=(S.singularity||0)+Math.ceil(gain*galM(9)*(1+0.12*anyCharmBonus('prism',1)));S.dim=Math.floor((S.dim||0)*DIM_KEEP());S.maxDim=S.dim;S.corr=minFaceCorr();syncFaceBest();logReset('minify');
+ S.breach=0;S.breachW=0;S.breachK='';S.realm=(S.realm||0)+j;S.singularity=(S.singularity||0)+Math.ceil(gain*galM(9)*(1+0.12*anyCharmBonus('prism',1)));S.dim=Math.floor((S.dim||0)*DIM_KEEP());S.maxDim=S.dim;S.corr=minFaceCorr();syncFaceBest();logReset('minify');
  const f=fresh();
  ['gold','farm','lv','legacy','legacyTotal','legacyPending','art','astralCubes','astralTotal','nodes','wType','wType2','mutUp'].forEach(k=>S[k]=f[k]);
  S.nodes=permN;keepGrowth();S.cycleSplits={};S.cycleStartPlay=S.stats.play||0;const floorW=momentumWave();S.wave=floorW;S.momLegacy=0;if(floorW>1){skipRewards(1,floorW-1);S.momLegacy=cycleLegacy();bankMomentum()}S.runTime=0;S.bossesKilled=0;bossFails=0;skip=0;lastRatio=0;
@@ -1375,7 +1382,7 @@ function step(dt){
  if(S.activeChal){if(S.wave>lastChalWave){lastChalWave=S.wave;chalStallT=0}else chalStallT+=real;
   if(S.autoChalCycle&&chalStallT>=((S.farm||bossFails>=2)?30:180)){const c=S.activeChal.c;endChal(false);chalCycleNext(c);return}}
  if(S.activeChal&&cleared()){chalCleared();return}
- if(!alive().length){if(!(S.farm&&!isBoss())){overkillSkip();if(skip>0)skip=Math.max(0,Math.min(skip,capWave()-S.wave-1));if(skip>0)skipRewards(S.wave+1,skip);S.wave+=1+skip;bossFails=0}skip=0;lastRatio=0;spawn()}
+ if(!alive().length){if(!(S.farm&&!isBoss())){overkillSkip();if(skip>0)skip=Math.max(0,Math.min(skip,capWave()-S.wave-1));if(skip>0)skipRewards(S.wave+1,skip);breachClear(S.wave);S.wave+=1+skip;bossFails=0}skip=0;lastRatio=0;spawn()}
  else if(false&&bossLeft>0&&bossSecs()-bossLeft>=15&&warpReady())timeWarp();
  else if(bossLeft>0&&planarAnchorT<=0){bossLeft-=dt;if(bossLeft<=0){if(cleared()){bossLeft=0}else{stat('bossEsc');bossFails++;{const bw=S.wave;if(cubes.some(c=>c.boss&&c.arM>0))armFat=armFat.w===bw?{w:bw,n:armFat.n+1}:{w:bw,n:1}}brArm=true;brDps=(idleDPS()+petDPS())*multi();if(S.autoCorr&&S.corr>S.corrMax)S.corr=Math.max(minFaceCorr(),S.corrMax);S.wave--;S.farm=true;spawn();say('Boss escaped. Farming the previous wave. Press Challenge boss when ready (it also retries on its own every 2 min once your DPS has grown).');if(warpReady())timeWarp()}}}
 }
@@ -2151,6 +2158,7 @@ const PET_TAGS={
  orbit:['Arcane','Construct'],prism:['Arcane','Beast'],leech:['Void','Beast'],nova:['Arcane','Heavy'],
  volt:['Swift','Arcane'],titan:['Heavy','Beast'],wisp:['Void','Arcane'],chrono:['Void','Construct']
 };
+const petTags=id=>isHy(id)?[...new Set(hyPar(id).flatMap(p=>PET_TAGS[p]||[]))]:(PET_TAGS[id]||[]); // v23.88: hybrids carry both parents' tags
 const ALL_TAGS=['Swift','Heavy','Arcane','Void','Construct','Beast'];
 // v23.71 Charms 2.0: 30 charms = 10 rarities x 3. s: A = works only on a deployed Arena pet, F = only on a Frontier pet; ooc = out-of-combat (works from any owned pet, never counts for sets)
 const PET_CHARMS=[
@@ -2215,16 +2223,16 @@ const EXP_TIERS=[
  {k:'void',n:'8h Void Odyssey',sec:28800,cubes:180,shards:240,dupXp:25,charmPct:0.75}
 ];
 const tierReqTags=ti=>{const s=(S.expSeed||1)+ti*7;return [ALL_TAGS[s%ALL_TAGS.length],ALL_TAGS[(s+2+(ti%3))%ALL_TAGS.length]]};
-const squadTagMatches=(squad,ti)=>{const req=tierReqTags(ti),have=new Set(squad.flatMap(id=>PET_TAGS[id]||[]));return req.filter(t=>have.has(t)).length};
+const squadTagMatches=(squad,ti)=>{const req=tierReqTags(ti),have=new Set(squad.flatMap(id=>petTags(id)));return req.filter(t=>have.has(t)).length};
 const busyExpPets=()=>new Set((S.petExp||[]).flatMap(e=>e.pets||[]));
-const benchedPets=()=>{const busy=busyExpPets();return Object.keys(PETS).filter(id=>S.petRank[id]>0&&!busy.has(id)&&((!S.petActive.includes(id)&&!S.petFrontier.includes(id))||(arena().includes(id)&&hasCharm(id,'leash'))))}; // includes Phantom Leash Arena pets
+const benchedPets=()=>{const busy=busyExpPets();return allPets().filter(id=>S.petRank[id]>0&&!busy.has(id)&&((!S.petActive.includes(id)&&!S.petFrontier.includes(id))||(arena().includes(id)&&hasCharm(id,'leash'))))}; // includes Phantom Leash Arena pets
 let expSel=[];
 const syncExpSel=()=>{const avail=new Set(benchedPets());expSel=expSel.filter(id=>avail.has(id)).slice(0,3)};
 function toggleExpPet(id){syncExpSel();const at=expSel.indexOf(id);if(at>=0)expSel.splice(at,1);else if(expSel.length<3&&benchedPets().includes(id))expSel.push(id)}
 function autoPickExp(ti=0){
  const bench=benchedPets(),req=tierReqTags(ti);
  const scored=bench.slice().sort((a,b)=>{
-  const sa=(PET_TAGS[a]||[]).filter(t=>req.includes(t)).length,sb=(PET_TAGS[b]||[]).filter(t=>req.includes(t)).length;
+  const sa=petTags(a).filter(t=>req.includes(t)).length,sb=petTags(b).filter(t=>req.includes(t)).length;
   return sb-sa||petAsc(b)-petAsc(a)||(S.petRank[b]||1)-(S.petRank[a]||1);
  });
  expSel=scored.slice(0,3);
@@ -2950,7 +2958,7 @@ function petTip(id){if(isHy(id))return hyTip(id);const p=PETS[id],r=S.petRank[id
  const calcAura=(rk_,fd_)=>{const af=1+.35*Math.log10(1+fd_),ar=1+.65*Math.log10(Math.max(1,rk_)),raw=p.aura*af*ar*(1+.08*petsAt(25)*matrixMult())*(1+sk('aura'))*docAura()*am*charmMult(id,'fang'),cap=(AURA_CAP[id]||1)*fangCap(id)*(faceMastery(2,2)?1.5:1)*trophyAuraCapBonus();return cap*(1-Math.exp(-raw/cap))};
  const line=(rk_,fd_)=>{const x=(1+.3*Math.log(1+fd_))*(1+.35*(rk_-1))*am;return `power ${x.toFixed(2)}×, attack ${Math.round(p.ratio*x*100)}%, aura +${(calcAura(rk_,fd_)*100).toFixed(1)}% ${p.auraLabel}`};
  const eqC=eqList(id).map(k=>CHD[k]).filter(Boolean);
- return `${p.n}${petAsc(id)?` (A★${petAsc(id)})`:''} [${(PET_TAGS[id]||[]).join(' / ')}]: ${p.d}${eqC.map(c=>`\n🧿 Charm: ${c.n} Lv ${charmLv(c.k)} (${c.d})${hasCharm(id,c.k)?'':' · inactive here ('+(c.s==='A'?'Arena':'Frontier')+' only)'}`).join('')}\nNow (★${r}, fed ${f}): ${line(r,f)}\nNext ★${r+1}: ${line(r+1,f)}\nFeed +1: ${line(r,f+1)}${S.petActive.includes(id)?'':'\n(aura applies only while active)'}${hasCharm(id,'leash')?`\n🔗 Phantom Leash Lv ${charmLv('leash')}: ${busyExpPets().has(id)?'away on Expedition, still fighting in the Arena at':'while on an Expedition it keeps fighting in the Arena at'} ${Math.round((0.5+0.05*charmLv('leash'))*100)}% power with full Aura; Expeditions run ${Math.round(3*charmLv('leash'))}% faster.`:''}`}
+ return `${p.n}${petAsc(id)?` (A★${petAsc(id)})`:''} [${petTags(id).join(' / ')}]: ${p.d}${eqC.map(c=>`\n🧿 Charm: ${c.n} Lv ${charmLv(c.k)} (${c.d})${hasCharm(id,c.k)?'':' · inactive here ('+(c.s==='A'?'Arena':'Frontier')+' only)'}`).join('')}\nNow (★${r}, fed ${f}): ${line(r,f)}\nNext ★${r+1}: ${line(r+1,f)}\nFeed +1: ${line(r,f+1)}${S.petActive.includes(id)?'':'\n(aura applies only while active)'}${hasCharm(id,'leash')?`\n🔗 Phantom Leash Lv ${charmLv('leash')}: ${busyExpPets().has(id)?'away on Expedition, still fighting in the Arena at':'while on an Expedition it keeps fighting in the Arena at'} ${Math.round((0.5+0.05*charmLv('leash'))*100)}% power with full Aura; Expeditions run ${Math.round(3*charmLv('leash'))}% faster.`:''}`}
 function hyTip(id){const p=P(id),[a,b]=hyPar(id),eqC=eqList(id).map(k=>CHD[k]).filter(Boolean);
  return `${p.n}${petAsc(id)?` (A★${petAsc(id)})`:''}: ${p.d}${eqC.map(c=>`\n🧿 Charm: ${c.n} Lv ${charmLv(c.k)}${hasCharm(id,c.k)?'':' · inactive here'}`).join('')}\nRank ★${S.petRank[id]||1}: +1 Duplicate XP whenever ${PETS[a].n} or ${PETS[b].n} is rolled (and from Expedition Dup XP while in the Arena).\nLineage ${fmt(hyLin(id))}: ×${linMult(id).toFixed(2)} power & aura.\nAuras now: ${auraTxt(id)}${S.petActive.includes(id)?'':'\n(auras apply only while in the Arena)'}\nHybrids can't breed or join Expeditions. Attack style can be switched on its card.`}
 const HUD_PILL_TIPS={
@@ -2970,7 +2978,7 @@ const HUD_PILL_TIPS={
  shards:()=>`Frontier Shards (${fmt(Math.floor(S.shards))}): Earned in Pet Frontier 2.0 (${stageShards(S.fStage).toFixed(1)}/stage) and spent in the Frontier Shop.`,
  pet:()=>`Pet Cubes (${fmt(S.petCubes)}): Dropped by blue ◆ P cubes and bosses. Feed to pets to boost Arena/Frontier DPS and asymptotic Pet Auras.`
 };
-const hudTip0=()=>`Global Damage: ${fmt(dmgMult())}×\nGlobal Gold: ${fmt(goldMult())}×\nGlobal Fire Rate: ${fireMult().toFixed(2)}×\nCube Drop Rate: ${dropMult().toFixed(2)}×\nActive Pet DPS: ${fmt(petDPS())}\nTotal Effective DPS: ${fmt(idleDPS()+petDPS())}\nLegacy Damage: ${legacyDmg(S.legacyTotal).toFixed(2)}× (${S.legacyTotal} lifetime, ${S.legacyTotal-S.legacy} spent)`;
+const hudTip0=()=>`Global Damage: ${fmt(dmgMult())}×\nGlobal Gold: ${fmt(goldMult())}×\nGlobal Fire Rate: ${fireMult().toFixed(2)}×\nCube Drop Rate: ${dropMult().toFixed(2)}×\nActive Pet DPS: ${fmt(petDPS())}\nTotal Effective DPS: ${fmt(idleDPS()+petDPS())}\nLegacy Damage: ${legacyDmg(S.legacyTotal).toFixed(2)}× (${S.legacyTotal} lifetime, ${S.legacyTotal-S.legacy} spent)${breachOn()&&breachN()>0?`\nBreach Momentum: +${Math.round(breachPct()*100)}% Multistrike (${breachN()} Armor waves this Realm, max +50%, resets on Minify)`:''}`;
 const hudTip=()=>hudTip0()+(dimN()?`\nDimensional Gravity D${dimN()}: wave HP +${(dgSlope()*100).toFixed(2)}%/wave · off-colour hits x${dimArmor().toFixed(2)} · Singularity & Relics x${dimBounty().toFixed(2)}`:'');
 $('hud').onmousemove=e=>{if(isTouchMove(e))return;const p=e.target&&e.target.closest&&e.target.closest('[data-htip]');const fn=p&&HUD_PILL_TIPS[p.dataset.htip]?HUD_PILL_TIPS[p.dataset.htip]:hudTip;hover={f:fn,x:e.clientX,y:e.clientY};showTip()};
 $('hud').onmouseleave=()=>{hover=null;showTip()};
@@ -3260,7 +3268,7 @@ const petRosterSide=el('div',$('side'));
   const expPane=el('div',pp,'subpanel');
   const sqBar=el('div',expPane,'set-row');
   const expInfo=el('span',sqBar,'set-lbl');expInfo.style.minWidth='105px';
-  const expPicker=Object.keys(PETS).map(id=>{
+  const expPicker=[...PET_ORD,...PET_ORD.flatMap((a,i)=>PET_ORD.slice(i+1).map(b=>hyKey(a,b)))].map(id=>{
    const b=el('button',sqBar,'',P(id).n);
    b.onclick=()=>keepScroll(()=>{toggleExpPet(id);save();ui()});
    return {id,b};
@@ -3346,10 +3354,10 @@ const petRosterSide=el('div',$('side'));
    trInfo.title=`Every 10 max Frontier stages = 1 permanent Trophy.\n+5% multiplicative Global Damage per Trophy; +0.5% Pet Aura Cap per 5 Trophies.`;
    trInfo.innerHTML=`🏆 <b>${tr} Trophies</b> <span class="ok">(×${trophyDmgMult().toFixed(2)} Dmg · +${((trophyAuraCapBonus()-1)*100).toFixed(1)}% Aura Cap)</span>`;
    expInfo.textContent=`Squad (${expSel.length}/3):`;
-   expPicker.forEach(({id,b})=>{const show=bench.includes(id);b.hidden=!show;if(show){b.textContent=`${P(id).n} (${(PET_TAGS[id]||[]).join('/')})`;b.classList.toggle('on',expSel.includes(id))}});
+   expPicker.forEach(({id,b})=>{const show=bench.includes(id);b.hidden=!show;if(show){b.textContent=`${P(id).n} (${petTags(id).join('/')})`;b.classList.toggle('on',expSel.includes(id))}});
    clrBtn.hidden=expSel.length===0;
    tierCards.forEach(({t,ti,synBadge,tagsEl,rewEl,goBtn})=>{
-    const req=tierReqTags(ti),have=new Set(expSel.flatMap(id=>PET_TAGS[id]||[])),mCnt=squadTagMatches(expSel,ti);
+    const req=tierReqTags(ti),have=new Set(expSel.flatMap(id=>petTags(id))),mCnt=squadTagMatches(expSel,ti);
     const lMult=mCnt===2?2.25:mCnt===1?1.5:1,dMult=mCnt===2?0.75:mCnt===1?0.85:1;
     synBadge.textContent=`${mCnt}/2 · ${lMult.toFixed(2)}×`;
     synBadge.classList.toggle('auto',mCnt>0);
@@ -3729,7 +3737,7 @@ ${ld} · ${dimLv(lk)>=mx?'MAX':fmt(lawCost(u))+' DS'}`,()=>dimLv(lk)<mx&&(S.dimS
  const sg=el('div',sw,'drawer-grid'),prevB=box;box=sg;
  SING_UPG.forEach(u=>{const [k,n,,desc]=u;
   tipWrap(btn(()=>`${n} [Lv ${singLv(k)}]
-${desc.replace('${multi().toFixed(2)}',multi().toFixed(2))} · ${fmt(singCost(u))} Singularity`,()=>(S.singularity||0)>=singCost(u),()=>{const c=singCost(u);S.singularity-=c;S.singUpg[k]=singLv(k)+1}),()=>`${n} Lv ${singLv(k)}: ${desc.replace('${multi().toFixed(2)}',multi().toFixed(2))}${k==='multi'?'. Each strike removes 1 Armor point from a cube or boss past the 10^299 HP cap (full-strength hits). Linear gain, cost ×1.35/lv: an endless sink.':''}`)
+${desc.replace('${multi().toFixed(2)}',multi().toFixed(2))} · ${fmt(singCost(u))} Singularity`,()=>(S.singularity||0)>=singCost(u),()=>{const c=singCost(u);S.singularity-=c;S.singUpg[k]=singLv(k)+1}),()=>`${n} Lv ${singLv(k)}: ${desc.replace('${multi().toFixed(2)}',multi().toFixed(2))}${k==='multi'?'. Each strike removes 1 Armor point from a cube or boss past the 10^299 HP cap (full-strength hits). Linear gain, cost ×1.35/lv: an endless sink.'+(breachPct()>0?` Breach Momentum adds +${Math.round(breachPct()*100)}% this Realm.`:''):''}`)
  });
  box=prevB;
  const autoMinBtn=tipWrap(btn(()=>`Auto-Minify World: ${MIN_LABEL[minMode()]}`,()=>(S.realm||0)>=1&&!!A.k.autominify,()=>{const n=MIN_MODES[(MIN_MODES.indexOf(minMode())+1)%3];S.autoMinifyMode=n;S.autoMinify=n!=='off';_minHoldT=_minGateT=0}),()=>'Automatically executes World Minification (Realm R -> R+1) whenever wave HP reaches the Realm gate (10^(100 + 6R) up to R12, then steeper: R17 10^302, +5 orders per Realm after, R33 10^382; past 10^299 cubes carry Armor). Click to cycle OFF / Instant / Dim-First. Dim-First (Realm R2+) holds Minification while you climb to the Dimension Shift wave, then waits 90s for you to shift before Minifying (10 min max hold).');
@@ -3889,7 +3897,7 @@ function slotInfo(n,force){if(n===activeSlot)return {w:S.maxWave,a:S.astralTotal
  const c=_si[n];if(!force&&c&&Date.now()-c.t<6000)return c.v;let v=null;try{const raw=localStorage.getItem(slotKey(n));if(raw){const o=JSON.parse(raw);v={w:o.maxWave||0,a:o.astralTotal||0,p:(o.stats&&o.stats.play)||0,realm:o.realm||0,last:o.last||0}}}catch(e){v=null}_si[n]={t:Date.now(),v};return v}
 const slotText=n=>{const v=slotInfo(n);if(!v)return 'Empty slot (switching here starts a new game)';const h=v.p/3600,ago=v.last?Math.max(0,Math.round((Date.now()-v.last)/60000)):0;return `Best W${fmtW(v.w)} · Realm ${v.realm} · ${fmt(v.a)} Astral · ${h.toFixed(1)}h played`+(v.live?' · live':(ago?` · saved ${ago<90?ago+'m':Math.round(ago/60)+'h'} ago`:''))};
 function exportSlotStr(n){if(n===activeSlot)return exportStr();const raw=slotRaw(n);if(!raw)return null;let o;try{o=JSON.parse(raw)}catch(e){say(`Slot ${n} data is damaged and cannot be exported.`);return null}const b=btoa(unescape(encodeURIComponent(raw)));return `CR1:${sum(b)}:${b}:W${o.maxWave||o.wave||0}-L${Math.floor(o.legacyTotal||0)}-A${o.astralTotal||0}-${new Date().toISOString().slice(0,16).replace('T','_')}`}
-function downloadSlot(n){const x=exportSlotStr(n);if(!x){say('That slot is empty.');return}const v=slotInfo(n),a=el('a');a.href=URL.createObjectURL(new Blob([x],{type:'text/plain'}));a.download=`cube-rift-v23.87-slot${n}-W${v?v.w:0}-A${v?v.a:0}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);if(n===activeSlot){S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}say(`Slot ${n} exported.`)}
+function downloadSlot(n){const x=exportSlotStr(n);if(!x){say('That slot is empty.');return}const v=slotInfo(n),a=el('a');a.href=URL.createObjectURL(new Blob([x],{type:'text/plain'}));a.download=`cube-rift-v23.88-slot${n}-W${v?v.w:0}-A${v?v.a:0}-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);if(n===activeSlot){S.lastBackup=Date.now();$('backupBanner').hidden=true;save()}say(`Slot ${n} exported.`)}
 function pickFile(cb){const i=document.createElement('input');i.type='file';i.accept='.txt,.cr1,text/plain';i.style.display='none';i.onchange=()=>{const f=i.files&&i.files[0];if(!f){i.remove();return}const r=new FileReader();r.onload=()=>{i.remove();cb(String(r.result||''))};r.onerror=()=>{i.remove();say('Could not read that file.')};r.readAsText(f)};document.body.append(i);i.click()}
 function importStr(x,n=activeSlot){try{const [tag,h,b]=x.replace(/^[\s"'`]+|[\s"'`]+$/g,'').replace(/\s+/g,'').split(':');if(tag!=='CR1'||sum(b)!==h)throw 0;const d=decodeURIComponent(escape(atob(b))),o=JSON.parse(d);if(!Array.isArray(o.lv))throw 0;
  if(slotRaw(n)&&!confirm(`Replace Slot ${n} (${slotText(n)})? A pre-import backup of it is kept.`))return;
@@ -4005,11 +4013,14 @@ ${MILES.map(([l,t])=>`  Lv ${l}: ${t}`).join('\n')}
 • First-time Wave 100 bonus: reaching Wave 100 awards 3 free Legacy Cubes once per save (resets if you use Erase Save).`,`Your core prestige loop—warping when boss kills slow down multiplies your next run.`],
 [150,'Pets, Gacha & Star Ranks',`• Temporal Cubes generate passively (5/min base, online & offline).
 • Spend Temporal in Pets (20 + 5 per owned pet, capped at 40T) to roll across 12 pets. Rolling an owned pet adds Duplicate XP; when duplicates equal its current Star Rank (★), it ranks up (★+1) for +35% additive power and stronger auras.
-• Feed blue ◆ P Pet Cubes to boost pet power & auras, and deploy pets to the Arena (1 slot base, up to 7).`,`Duplicate rolls raise Star Ranks (★) while Pet Cubes scale feeding multipliers—both stay forever.`],
+• Feed blue ◆ P Pet Cubes to boost pet power & auras, and deploy pets to the Arena (1 slot base, up to 12). Owned hybrids can go on Expeditions too.`,`Duplicate rolls raise Star Ranks (★) while Pet Cubes scale feeding multipliers—both stay forever.`],
 [200,'Pet Frontier 2.0',`• Deploy a second squad to Pet Frontier (up to 4 slots) to clear stages for Frontier Shards and Pet XP.
 • Cycles through 4 Biomes every 10 stages (Rift Wastes, Crystal Cavern, Void Marsh, Solar Citadel) with Swarmers, Bulwarks (0.65× armor bypassed by Prism, Needle, Chrono), Siphoners, and Wardens (every 5th Warden drops a Loot Cache + 10-stage Blessing).
 • Use Tactics ([1] Rally & Mend, [2] Focus Fire, [3] Evo Overdrive, or [Q] All).
-• Frontier Trophies: every 10 max Frontier stages awards 1 permanent Trophy: +5% multiplicative Global Damage each, plus +0.5% Pet Aura Cap per 5 Trophies.`,`Pet level milestones (Lv 10/25/50/100+) unlock Lv 50 Evolutions and global weapon multipliers.`],
+• Frontier Trophies: every 10 max Frontier stages awards 1 permanent Trophy: +5% multiplicative Global Damage each, plus +0.5% Pet Aura Cap per 5 Trophies.
+• Frontier Rebirth & Sigils: from Frontier stage 500 (with Max Wave 200+), 🔁 Rebirth sends the Frontier back to stage 1 for Sigils = (stage ÷ 100)^1.5, rounded down (stage 1,000 = 31, stage 2,000 = 89, stage 5,300 = 385). Rebirth keeps the Frontier Shop, Shards, pets, Trophies and your best stage.
+• Spend Sigils under the Rebirth buttons: Might ×1.5 Frontier damage, Bounty ×1.3 Shards, Wisdom ×1.3 Pet XP (each per level, no cap), Tempo enemies arrive 8% faster (max 6), Vanguard each Rebirth starts at +5% of your best stage (max 10). Costs rise ×1.45 per level (×1.6 for Tempo and Vanguard).
+• When to Rebirth: when stages stop rising, or turn on Auto-Rebirth (after a 3-minute stall, or at stage 5,300 where numbers hit the game's limit). The Strike Sigil is a different thing: an Ultimate Pet Charm from Void Odyssey Expeditions.`,`Pet level milestones (Lv 10/25/50/100+) unlock Lv 50 Evolutions and global weapon multipliers.`],
 [201,'Pet Ascension & Squad Expeditions',`• Pet Ascension (A★): Once a pet reaches Star Rank ★25 (+15 per Ascension), click Asc to reset its Star Rank to ★1 for a permanent 1.5× multiplicative boost to Arena DPS, Frontier DPS, and Pet Auras.
 • Idle Squad Expeditions: Dispatch up to 3 benched pets (2 active slots) on 30m, 2h, or 8h missions for Pet Cubes & Shards (or Recall Early after 10% elapsed for prorated cubes & 75% shards).
 • Expedition drops: Void Odyssey (and Deep Delve at 2/2 Synergy) also pays Titan Relics from R1+ and Rift Cores. ⚡ Rush -30m costs 20,000T, ×2 per Rush on the same mission and ×1.25 per Rush on this Face (resets on Cube Shift and Descend).
@@ -4048,7 +4059,7 @@ ${PERKS.map((p,i)=>`• ${CFG.weapons[i].n} (maxed): ${p(99)}`).join('\n')}`,`Ke
 • Dimension Shift (Realm R2+ & W3,000+, +400/Dim, never above 90% of the realm's Minify wave): Awards Dimension Shards for Reality Laws (+100 start wave/lv, +2 overkill skip/lv, +20% Temporal/lv, +25% Legacy/lv, Gravity Anchor: -4% Dim HP slope & +150 start wave/lv, Void Siphon: skipped bosses give +5%/lv Titan Relics and bonus Dim Shards). In Realm R1+ a run never starts above half of that Realm's Minify wave, however high Momentum and these Laws go.
 • Doctrines (15s realign cooldown): Artillerist (2.00× Weapon, 1.30× Fire, 1.25× Cores; Pets 0.35×, Auras 0.70×), Beastmaster (2.75× Pet, 1.35× Auras, +1 Slot; Weapon 0.40×, Fire 0.75×), Chronomancer (1.75× Temporal, 1.50× Legacy, up to -40% skill cooldowns; Weapon 0.65×, Gold 0.75×).`,`Lateral speed and build specialization for deep Realm climbs.`],
 [10000,'World Minification & Titans',`• World Minification (Realm R0 -> R33): From R10 you also need floor(R/4) Dimensions (R10-R11 need D2, R33 needs D8) (Dimension Shift first, or use the Auto Dim Shift star). Minify keeps half your Dimensions, so later Realms need fewer new shifts. Unlocks when wave HP reaches the Realm gate (10^(100 + 6R) up to R12, then steeper: R17 10^302, +5 orders per Realm after, R33 10^382; past 10^299 cubes carry Armor) (1.00e100 in R0, ~Wave 17,800). Advances +1 Realm per Minify (no Realm skipping), raises Wave 1 HP by 10^(6R), spawns 1 + R bosses/boss wave, and awards Singularity Shards.
-• Armor & Multistrike (v23.71): once a wave's true HP passes 10^299 (the HP cap), every cube and boss gets an Armor bar (🛡, grey bar above it): 20 points per HP order past the cap (bosses also count their ×12 HP; with several bosses each boss carries 1/√(boss count) of that, so a boss wave totals √count bosses' worth). A full-strength hit (1e299+) strips 1 point × your Multistrike, weaker hits a fraction; HP only drops once Armor is 0, and Armor refills 2 s after the last hit. Armor Fatigue: every time a boss with Armor escapes, that boss wave's Armor drops 15% (down to 5%) and the boss is retried every 2 min, so you can always grind through slowly. Multistrike = 1 + 0.25 per Singularity upgrade level (endless, kept through Cube Shift and Descend), +1 from the Common charm set, +2 from the Strike Sigil. Waves past the cap pay Legacy on a √ taper and Overkill cannot skip into them. • Titans & Void Gauntlet: In R1+, Titans are every 5th boss (every 3rd on Face 6) and drop Titan Relics to Overclock Artifacts (OC cap 25 + 5 per Realm). Once all 4 Artifact Overclocks hit cap, Relic Mastery unlocks as an endless Titan Relic sink: +2% global damage per level, plus ×1.25 every 25 levels. R10+ tracks Void Gauntlet (+0.1% dmg/wave).`,`Compresses astronomical HP into higher Realms while unlocking Titan Overclocking.`],
+• Armor & Multistrike (v23.71): once a wave's true HP passes 10^299 (the HP cap), every cube and boss gets an Armor bar (🛡, grey bar above it): 20 points per HP order past the cap (bosses also count their ×12 HP; with several bosses each boss carries 1/√(boss count) of that, so a boss wave totals √count bosses' worth). A full-strength hit (1e299+) strips 1 point × your Multistrike, weaker hits a fraction; HP only drops once Armor is 0, and Armor refills 2 s after the last hit. Armor Fatigue: every time a boss with Armor escapes, that boss wave's Armor drops 15% (down to 5%) and the boss is retried every 2 min, so you can always grind through slowly. Breach Momentum (v23.88, Face 1): each new Armor wave you clear in a Realm adds +0.5% Multistrike, up to +50% after 100 waves; it resets when you Minify. Multistrike = 1 + 0.25 per Singularity upgrade level (endless, kept through Cube Shift and Descend), +1 from the Common charm set, +2 from the Strike Sigil. Waves past the cap pay Legacy on a √ taper and Overkill cannot skip into them. • Titans & Void Gauntlet: In R1+, Titans are every 5th boss (every 3rd on Face 6) and drop Titan Relics to Overclock Artifacts (OC cap 25 + 5 per Realm). Once all 4 Artifact Overclocks hit cap, Relic Mastery unlocks as an endless Titan Relic sink: +2% global damage per level, plus ×1.25 every 25 levels. R10+ tracks Void Gauntlet (+0.1% dmg/wave).`,`Compresses astronomical HP into higher Realms while unlocking Titan Overclocking.`],
 [30000,'Layer 4: The Hypercube & Avatar',`• Hypercube Reveal (R30): Pulls back to show your arena on Face 1 of a 6-sided cosmic Cube with your Rift Avatar on the bottom-left plinth.
 • ♾ Endless Rift (v23.80): after all 10 Challenges (125/125) and all 6 Face Trials (50/50) are mastered, Challenges → Endless Rift opens: a climb from wave 1 with no end. Tier T needs wave 500 + 300·T; every 10 tiers one more Challenge rule joins (No Mods, then 0.25× Gold, 15s Boss, No Growth, Weapons 1–3, Prism Blind, 3× Boss HP, No Arena Pet, Click only). Every 10 best tiers give +10 CP and +10 to the CP slider cap (550 base), an endless power sink; your best tier and wave are kept as a personal record.
 • 🔧 Face Weapons: reaching R33 on a Face unlocks its fused weapon (Face 1 Rift RPG, Face 2 Spectrum Repeater, Face 3 Hunter's Volley, Face 4 Chrono Orb, Face 5 Void Lance, Face 6 Omega Cataclysm). Each fires like one base weapon with a 25-50% chance per shot to also fire like another, auto-fires (the Rift RPG can replace the clicking Sidearm), deals 15% less raw damage than the slot's base weapon and has +1 mod slot. Pick your loadout for the next Face in Prestige -> Hypercube; it locks at Cube Shift/Descend until the next one. Challenges always use the base 7.
@@ -4088,9 +4099,13 @@ function showMaster(id){const m=MASTERS.find(x=>x[0]===id);if(!m)return;const bx
   el('b',bx,nw?'ok':'',(nw?'● NEW · ':'')+gd[1]);el('div',bx,'',gd[2]);if(gd[3])el('div',bx,'pet-stats','Why: '+gd[3])}
   else el('div',bx,'pet-stats','🔒 '+gd[1]+' (unlocks at '+lockTxt(w)+')')});
  el('button',bx,'','Got it').onclick=closeGuide;bx.hidden=false;if(had){save();ui()}}
-const GAME_VER='v23.87';
+const GAME_VER='v23.88';
 // What's New: newest first. Keep each entry to the few things a returning player must know.
 const WHATS_NEW=[
+ ['v23.88',['🛡 <b>Breach Momentum</b> (Face 1): every new Armor wave you clear in a Realm adds +0.5% Multistrike, up to +50%. It resets when you Minify, so each Realm\'s Armor climb speeds up as you go.',
+  '🧬 <b>Hybrids on Expeditions</b>: owned hybrids now show in the Expedition squad picker and carry both parents\' tags for Synergy.',
+  '📜 <b>Changelog</b> (Stats & Settings) is now grouped by version, with Expand all. Every update since v11 is in it.',
+  '🔁 <b>Sigils explained</b>: the Pet Frontier guide now covers Frontier Rebirth and every Sigil upgrade, and says Arena slots go up to 12.']],
  ['v23.87',['🛠️ <b>Save fix</b>: a save with a pet expedition running now loads. If your game restarted after a reload, try Save Manager → Restore pre-import.']],
  ['v23.86',['🛒 <b>Buy All saves for new weapons</b>: it buys a new weapon as soon as you can afford it, and saves gold for the next one once it costs no more than twice your gold.','🤖 Regular Auto-Buy now unlocks at Wave 50 (or your first Time Warp).','💥 Damage numbers and bigger shots (toggle in Stats & Settings); tips wait for bosses and show one at a time.','📱 Phone fixes: buy panels right under the arena, steady hold-to-fire, no zoom on typing, bigger buttons and text, tap for info, and a side-by-side landscape layout.']],
  ['v23.85',['🖱 <b>Galaxy on the star map</b>: click a swirl to see its specialty and next price, then buy 1 or 10 stars right there.','✨ The selected swirl is ringed, and its next star pulses.','🔧 Prestige -> Astral buttons still work, and the 5,500-star tree is unchanged.']],
@@ -4223,14 +4238,15 @@ head('Save Manager',panel.stats);
  mkSmRow('Utilities');
  btn(()=>'💬 Discord Report',()=>true,()=>{const pm=Math.floor((S.stats.play||0)/60),
   sp=SPLITS.filter(w=>S.splits[w]!==undefined).map(w=>{const v=S.splits[w];if(v<0)return `W${fmtW(w)} cleared`;const q=Math.floor(v/60);return `W${fmtW(w)} ${Math.floor(q/60)}h ${q%60}m`}).join(', ')||'none yet',
-  x=`v23.87 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${fmtW(S.maxWave)} · CP: ${chalDone()}/1550 · Splits: ${sp}\n${exportStr()}`;
+  x=`v23.88 · Play: ${Math.floor(pm/60)}h ${pm%60}m · Max Wave: ${fmtW(S.maxWave)} · CP: ${chalDone()}/1550 · Splits: ${sp}\n${exportStr()}`;
   if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>say('Copied Discord feedback report.'),()=>prompt('Copy your report:',x));else prompt('Copy your report:',x)});
  armBtn('erase',()=>'🗑️ Erase Active Slot',()=>true,()=>{try{localStorage.setItem(KEY+'_preImportBackup',JSON.stringify(S));localStorage.setItem(KEY,JSON.stringify(fresh()))}catch(e){say('Erase failed: storage blocked.');return}noSave=true;location.reload()},'⚠️ Click again to wipe ALL progress');
  box=smHost;}
 
-head('Changelog (v23.87)',panel.stats,false);
+head('Changelog (v23.88)',panel.stats,false);
 el('button',box,'',"🆕 What's New").onclick=()=>showWhatsNew(true);
 {const CL_TXT=`v23
+• v23.88: Breach Momentum (Face 1 Armor waves). Each new armored wave cleared (w >= capWave, highest wave this Realm) adds +0.5% Multistrike, cap +50% (100 waves); stored as S.breach / S.breachW / S.breachK (depth|realm), reset on Minify and ignored after any Realm, depth or Face change and in Challenges. Applies inside multi(), so Armor strip, armorSecs and the automation checks all see it. Formula model of R17-R33 Armor time: ~160 h -> ~105 h. Hybrids on Expeditions: benchedPets() and Auto-Expedition use allPets() (base + owned hybrids); the squad picker has a hidden button for each of the 66 possible hybrids and shows the owned, benched ones; petTags(id) gives a hybrid the union of its parents' PET_TAGS for Synergy, picker labels and tooltips. Pet guide Arena max corrected to 12. Changelog grouped by major version (collapsible v23, v22 ...; Expand all / Collapse all). Before, the version headers were swallowed into the previous entry, so the log looked like one flat, cut-off list. Pet Frontier guide now explains Frontier Rebirth and the five Sigil upgrades.
 • v23.87: Save fix. mergeSave read PETS before it was declared, so any save with a running expedition (petExp) failed at boot and a new game started (v23.82-v23.86). Now checks pet ids by shape at boot and with isPet after; hybrids on expeditions are kept.
 • v23.86: Fun test + mobile audit. maxAll buys Lv 0 weapons first and keeps the next new weapon's price in reserve while it is within 2x gold (nextNewW). Regular Auto-Buy unlocks at maxWave 50 or the first warp. Damage numbers on primary hits (S.dmgNums, throttled, max 8) and primary shots r 6.5. HUD: Legacy pill from W50 with a base-rate estimate before W100, Pet from W150, Temporal from W100. Auto guides wait 20 s after closing and skip boss waves; they sit at the arena bottom. Touch: S.tapInfo (on for coarse pointers, saved) shows button and HUD tips on tap; no key labels or mouse wording on touch; mobile CSS drops #panels min-height, canvas touch-action:none, 16px inputs, 40px Void/skill/stage buttons, landscape side-by-side layout; bigger canvas text on narrow screens; Reset to Stage 1 moved to the end of the stage row.
 • v23.85: Galaxy click-to-buy. Clicking within a swirl on the star map (galAt; tree stars win first) selects it (galSel); the star card shows its effect, count and next cost with Buy next star and Buy 10 (mGal10). Selected swirl ringed, next star pulses. Clear, closing or clicking empty space deselects.
@@ -4504,8 +4520,20 @@ v11
 • Bug & Exploit Fixes: Patched 6 critical edge-case bugs across wave transitions, prestige resets, and cost scaling.
 • v1.0 – v7.0
 • Core Prototype & Loop: Built the single-file Cube Rift incremental engine with Red/Blue/Green/Yellow elemental cubes, wave progression, Gold upgrades, Growth Cubes, Time Warp Legacy prestiges, and CR1: text save export/import.`;const host=el('div',box,'cl-list');
- CL_TXT.split(/\n(?=• )/).forEach((e,n)=>{e=e.trim();if(!e.startsWith('•')){el('div',host,'pet-stats',e);return}const m=/^•\s*([^:]{1,40}):\s*/.exec(e),ver=m?m[1]:'Notes',txt=m?e.slice(m[0].length):e.slice(1).trim();
-  const d=el('details',host,'clv');if(n===1)d.open=true;el('summary',d,'',`${ver} · ${txt.slice(0,70)}${txt.length>70?'…':''}`);const p_=el('div',d,'pet-stats',txt);p_.style.whiteSpace='pre-wrap'})}
+ // v23.88: group entries under their major version (v23, v22 ...). Before, version headers were glued onto the end of the
+ // previous entry, so the log read as one flat list of ~300 closed rows and players thought it was cut off.
+ const groups=[];let g=null;CL_TXT.split('\n').forEach(line=>{const l=line.trim();if(!l)return;
+  if(/^v\d+$/.test(l)){g={v:l,items:[]};groups.push(g);return}if(!g){g={v:'Notes',items:[]};groups.push(g)}
+  if(l.startsWith('•'))g.items.push(l.slice(1).trim());else if(g.items.length)g.items[g.items.length-1]+='\n'+l;else g.items.push(l)});
+ const tools=el('div',host,'');tools.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:4px 0';
+ const cnt=groups.reduce((a,x)=>a+x.items.length,0);el('div',tools,'pet-stats',`${groups.length} versions · ${cnt} entries. Tap a version, then an entry, to read it.`);
+ const setAll=o=>host.querySelectorAll('details').forEach(d=>d.open=o);
+ el('button',tools,'','Expand all').onclick=()=>setAll(true);el('button',tools,'','Collapse all').onclick=()=>setAll(false);
+ groups.forEach((gr,gi)=>{const gd=el('details',host,'clg');if(gi===0)gd.open=true;el('summary',gd,'',`${gr.v} · ${gr.items.length} ${gr.items.length===1?'entry':'entries'}`);
+  gr.items.forEach((e,n)=>{if(/^v\d[\d.]*\s*[–·-]/.test(e)&&e.length<60){const h=el('div',gd,'pet-stats',e);h.style.cssText='font-weight:700;margin:6px 0 2px';return}
+   const m=/^([^:\n]{1,60}):\s*/.exec(e);if(!m){const h=el('div',gd,'pet-stats','• '+e);h.style.cssText='margin:2px 0;padding:0 8px';return}
+   const ver=m[1],txt=e.slice(m[0].length),d=el('details',gd,'clv');if(gi===0&&n===0)d.open=true;
+   el('summary',d,'',`${ver} · ${txt.slice(0,70)}${txt.length>70?'…':''}`);const p_=el('div',d,'pet-stats',txt);p_.style.whiteSpace='pre-wrap'})})}
 {const cr=el('div',panel.stats,'pet-stats','© KiloTick Interactive');cr.style.cssText='opacity:.5;text-align:center;margin:12px 0 4px'}
 let lastHud='';
 // v23.86: rough Legacy a first run earns from bosses W100-W150 (base rate, before boosts), shown on the HUD before W100
@@ -4560,7 +4588,7 @@ function ui(){
   +(hs('relic',(S.titanRelics||0)>0||(S.titansKilled||0)>0)?P('gold','relic',`Relics ${fmt(S.titanRelics||0)}`):'')
   +(hs('dim',(S.dim||0)>0||canDimShift())?P('','dim',`Dim D${S.dim||0}${canDimShift()?' ★':''}`,`color:${dCol};border-color:${dCol}`,`Dimension D${S.dim||0}${canDimShift()?' (shift ready)':''}`):'')
   +(hs('ds',(S.dimShards||0)>0||(S.dim||0)>0)?P('','ds',`DS ${fmt(S.dimShards||0)}`,'color:#e879f9',`Dimension Shards ${fmt(S.dimShards||0)}`):'')
-  +`<span class="hpill accent ver">v23.87</span>`;
+  +`<span class="hpill accent ver">v23.88</span>`;
  if(hud!==lastHud)$('hud').innerHTML=lastHud=hud;
  tabBtns.forEach(o=>{o.b.hidden=(o.k==='pets'||o.k==='chal')&&S.maxWave<o.w;o.b.classList.toggle('on',v===o.k);o.b.classList.toggle('lock',S.maxWave<o.w);o.b.classList.toggle('new',S.maxWave>=o.w&&!S.seen[o.k]||o.k==='stats'&&MASTERS.some(m=>mUnread(m)>0));panel[o.k].hidden=v!==o.k});
  const lane=v==='pets'&&open&&S.maxWave<200;
